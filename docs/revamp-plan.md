@@ -127,6 +127,17 @@ Live at **https://ethantrungtruong.com** (main `82248cd`). The old github.io lin
   - Pinch or ⌘/Ctrl-scroll zooms.
   - The view resets after 15s idle on phones, and 2.5s after the mouse leaves on desktop.
 
+## Operations, the fourth area (2026-11-20, local, not live yet)
+Ethan: "add a 4th area" for the PM, audit and team work, and "move the IP to middle of the church and post office".
+- **Map:** the Independence Palace moved from the front-left corner to between Notre-Dame and the Post Office, on
+  a lilac floor (`#b08cf0`) as the Operations area. Notre-Dame moved into the palace's old corner. Label, card,
+  hub arc, bots and picking all come from `AREAS.ops` in `studio/index.html`.
+- **Site:** a fourth button, Operations ↗, in the hero control and on the board. `operations.board` has the
+  note `operations.md` (the full story) and lilac stickies in two folders: Althea Room · CAO, and Before
+  (Arrowhead, Mike Dee). Facts only from `profile.md`; the "do not claim yet" Althea list still holds.
+- **Not changed yet:** the H1 line, the skills (three blocks), the proof strip, and the route's "The Palace"
+  stop beside Diagnosis. `img/map-still.jpg` (the no-WebGL fallback) still shows the old layout.
+
 ## Still open
 | What | Notes |
 |---|---|

@@ -90,7 +90,7 @@
   .nav-tc::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); animation: pulse 2s infinite; }
 
   /* ---------- HERO ----------
-     The hero is the live 3D map of the three areas: studio/index.html in an iframe with a
+     The hero is the live 3D map of the four areas: studio/index.html in an iframe with a
      transparent background, so the Ember ombre shows through. The headline sits in a band above
      it. On wider screens the iframe fills the whole hero: zoomed in, the map runs up under the
      headline, and the headline's band turns to liquid glass. Clicking an area on the map opens its work in a window. --p (0 to 1, set on
@@ -113,7 +113,7 @@
   .hero-copy .lead { max-width: 860px; }
   .hero-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: auto; }
   .cta-row { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
-  /* the three areas as one glass control; each opens that area's work, like the map */
+  /* the four areas as one glass control; each opens that area's work, like the map */
   .tri { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.08);
     -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.16), 0 10px 30px rgba(0,0,0,.25); }
@@ -299,7 +299,7 @@
   .bd-dots { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.6px) var(--gx, 0) var(--gy, 0) / var(--gs, 28px) var(--gs, 28px); }
   .bd-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .bd-world > * { position: absolute; }
-  /* the three areas, in their map colors */
+  /* the four areas, in their map colors */
   .bd-head { pointer-events: none; }
   .bd-head .tag { display: flex; align-items: center; gap: 10px; font: 500 13px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(241,237,230,.75); }
   .bd-head .tag::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); }
@@ -338,6 +338,7 @@
   /* the tool tests as sticky notes */
   .bd-sticky { width: 168px; height: 150px; padding: 14px 14px 12px; border: 0; border-radius: 3px; background: #f6d36b; color: #2a2316; text-align: left; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transform: rotate(var(--r, 0deg)); box-shadow: 0 12px 24px rgba(0,0,0,.3); transition: transform .35s var(--spring); }
   .bd-sticky.no { background: #f2a46a; }
+  .bd-sticky.op { background: #dccbff; }   /* Operations notes, in the area's lilac */
   .bd-sticky .n { font: 600 11px var(--mono); letter-spacing: .12em; color: rgba(42,35,22,.55); }
   .bd-sticky b { font: 600 14.5px/1.25 var(--sans); }
   .bd-sticky span:last-child { font-size: 13px; line-height: 1.35; color: rgba(42,35,22,.8); }
@@ -735,6 +736,7 @@
           <button type="button" data-area="research"><i style="--c:#4f9fe6"></i><b>Research</b><span>↗</span></button>
           <button type="button" data-area="ai"><i style="--c:#57cbbb"></i><b>AI work</b><span>↗</span></button>
           <button type="button" data-area="production"><i style="--c:#e6a15b"></i><b>Video production</b><span>↗</span></button>
+          <button type="button" data-area="ops"><i style="--c:#b08cf0"></i><b>Operations</b><span>↗</span></button>
         </div>
         <p class="tri-hint mono"><span class="arr"></span>Tap one, or any place on the map</p>
       </div>
@@ -743,7 +745,7 @@
     </div>
   </div>
   <svg class="route-head" id="routeHead" aria-hidden="true"></svg>
-  <div class="map" id="studio" role="region" aria-label="Live 3D map of the three areas: research, AI work and video production">
+  <div class="map" id="studio" role="region" aria-label="Live 3D map of the four areas: research, AI work, video production and operations">
     <div class="map-loading mono"><i></i>Loading the map</div>
     <img class="map-still" src="img/map-still.jpg" alt="The 3D map of Saigon: Ben Thanh Market for research, the glass floor by Bitexco for AI work, the riverside studio lot for video production" loading="lazy">
   </div>
@@ -824,6 +826,17 @@
   <p>The conversational builders quietly pick the lazy default, an aspect ratio, an engine, and won't flag it. Ask the good ones to explain a choice and they genuinely reconsider; the best lays out a full spec and cost table before spending a credit. Either way, the output is only as good as the brief.</p>
   <h3>07 · When NOT to use AI</h3>
   <p>The one hero film that has to be perfect. AI video is built for scale, not for that. It's still limited, and I'll tell you plainly when it's the wrong call.</p>
+</template>
+<template id="note-ops" data-title="Operations">
+  <h2>The systems behind the work.</h2>
+  <p>Good work needs a system under it: who decides what, how work moves, and what gets checked before it ships. I've built that three times.</p>
+  <h3>Althea Room · Chief Administrative Officer · since Oct 2026</h3>
+  <p>A volunteer startup building a family of wellbeing apps, about 45 people across several time zones. I joined as product researcher and builder, and was made CAO eight days in. I own workflows, QA and release audits, and security and AI policy.</p>
+  <p><b>Audits.</b> I ran three apps end to end, from live runs and code reviews to a 53-feature check across web, Android and iOS, and turned the findings into roadmaps. One team adopted the follow-up plan as its working process.</p>
+  <p><b>Rules.</b> I rewrote the executive charter with decision rights for QA audits and for security, access and AI policy, and the CEO accepted it. I moved the code into a company GitHub organisation, and set the AI key policy: keys stay on the server, one per team, with a usage cap.</p>
+  <p><b>Tools.</b> An ops hub of every team's milestones, health and blockers. One way in for design requests. A six-stage website workflow with handoff rules and a 24-hour reply rule, built and announced in under a day.</p>
+  <h3>Before: Arrowhead and Mike Dee</h3>
+  <p>At Arrowhead I built a multimedia agency to 10+ editors, designers and photographers, and standardized briefing, review and delivery across 50+ projects. At Mike Dee I built and managed a production team of 10 and set the quality control standards that held output consistent at scale.</p>
 </template>
 <template id="note-pov" data-title="How I think">
   <h2>Slop or salvation. Both are wrong.</h2>
@@ -1081,7 +1094,7 @@
     let f = studio.querySelector('iframe');
     if (!f) {
       f = document.createElement('iframe');
-      f.title = 'Live 3D map: research, AI work and video production';
+      f.title = 'Live 3D map: research, AI work, video production and operations';
       f.addEventListener('load', () => { holdMap(true); setTimeout(() => studio.classList.add('live'), 8000); });   // a fallback; normally the map says when it has drawn
       studio.appendChild(f);
     }
@@ -1163,7 +1176,7 @@
   document.querySelectorAll('.sk-go').forEach(b => b.addEventListener('click', () => openArea(b.dataset.area, b)));
 
   // ----- the work -----
-  // Every video lives in WORK, in folders, all on the board. The map's areas, the three-part
+  // Every video lives in WORK, in folders, all on the board. The map's areas, the four-part
   // control, the skills and the nav open it.
   const CATS = {
     ai:     { name: 'AI Systems', role: 'Director, end to end', desc: 'Each system was designed, directed and delivered end to end, and each one solves a specific production problem.' },
@@ -1401,7 +1414,7 @@
 
   // ----- the board -----
   // Each area has its own endless desktop, like the old hero: every video is a file, in folders,
-  // in the area's map color. Drag to move around, scroll or pinch to zoom. The map, the three-part
+  // in the area's map color. Drag to move around, scroll or pinch to zoom. The map, the four-part
   // control, the skills and the nav open an area's board; the control on the board switches.
   const PRODUCTION = ['brand', 'client', 'ads', 'long'];   // the map's video production area holds these four
   const DOC_SVG = '<svg viewBox="0 0 44 56" aria-hidden="true"><path d="M3 3h26l12 12v38H3z" fill="#fff"/><path d="M29 3v12h12z" fill="#dcdcdc"/><g stroke="#c4c4c4" stroke-width="2"><path d="M10 25h24M10 31h24M10 37h24M10 43h15"/></g></svg>';
@@ -1410,6 +1423,7 @@
     research:   { name: 'Research', c: '#4f9fe6', tag: 'Diagnosis · Tool tests', line: 'Diagnosis, my analysis of Vietnam\'s economy. And the tool tests: same brief, head to head.' },
     ai:         { name: 'AI work', c: '#57cbbb', tag: CATS.ai.role, line: CATS.ai.desc },
     production: { name: 'Video production', c: '#e6a15b', tag: 'Edit & planning', line: 'Brand films, client stories, ads and long-form.' },
+    ops:        { name: 'Operations', c: '#b08cf0', tag: 'CAO · Althea Room', line: 'The systems behind the work: workflows, audits and the rules a team runs on.' },
   };
   const SIZE = { file: [176, 150], v: [108, 204], doc: [112, 136], sticky: [168, 150], diag: [360, 236] };   // each item's cell on the board
   const TILT = [-2, 1.5, -1, 2, -1.5, 1, -.5];
@@ -1419,7 +1433,27 @@
     <span class="wm">Diagnosis</span><span class="tl">Vietnam's economy, as it actually is.</span>
     <span class="cp">My independent analysis of the economy I live in. Each piece takes an official claim and checks it against the data, and against what people on the ground see.</span>
     <span class="go">Since April 2026 · Read it ↗</span></a>`;
+  // Operations: what Ethan set as CAO at Althea Room, then the teams and workflows before it (docs/profile.md)
+  const OPS = [
+    ['Althea Room · CAO', [
+      ['Executive charter', 'Decision rights for QA, security and AI policy.'],
+      ['App audits', 'Three apps, from live runs to a 53-feature check.'],
+      ['Ops hub', 'Every team\'s milestone, health and blockers.'],
+      ['Website workflow', 'Six stages, handoff rules, a 24-hour reply.'],
+      ['AI key policy', 'Keys on the server, one per team, capped.'],
+      ['Code ownership', 'The code moved into a company GitHub org.']]],
+    ['Before', [
+      ['Arrowhead', 'An agency built to 10+ creatives.'],
+      ['One workflow', 'Briefing to delivery, across 50+ projects.'],
+      ['Mike Dee', 'A production team of 10, built and run.'],
+      ['QC standards', 'The bar that held output steady at scale.']]],
+  ];
   function boardGroups(area) {
+    if (area === 'ops') return [
+      { items: [['doc', `<button type="button" class="bd-file doc" data-note="ops"><span class="th">${DOC_SVG}</span><span class="lb">operations.md</span></button>`]] },
+      ...OPS.map(([name, list]) => ({ head: `<div class="bd-folder">${FOLDER_SVG}${esc(name)} <em>${list.length}</em></div>`,
+        items: list.map(([t, v], i) => ['sticky', `<button type="button" class="bd-sticky op" data-note="ops" style="--r:${TILT[i % TILT.length]}deg"><span class="n">${pad(i + 1)}</span><b>${esc(t)}</b><span>${esc(v)}</span></button>`]) })),
+    ];
     if (area === 'research') return [
       { items: [['diag', DIAG_CARD]] },
       { items: [['doc', `<button type="button" class="bd-file doc" data-note="tests"><span class="th">${DOC_SVG}</span><span class="lb">tool-tests.md</span></button>`],
@@ -1443,7 +1477,7 @@
       <p class="bd-hint mono">${matchMedia('(pointer: coarse)').matches ? 'Drag to move · pinch to zoom' : 'Drag or scroll to move · pinch to zoom'}</p>
     </div>`;
 
-  const boardName = area => (area === 'ai' ? 'ai-work' : area) + '.board';
+  const boardName = area => (area === 'ai' ? 'ai-work' : area === 'ops' ? 'operations' : area) + '.board';
   function openBoard(area = 'production', opener) {
     if (!AREAS[area]) area = 'production';
     if (openWins.get('board')) return flyTo(area, true);
@@ -1482,7 +1516,7 @@
   // lay out the open area: its folders flow into rows, one under the other
   function layoutBoard() {
     const phone = isPhone(), gx = phone ? 20 : 28, gy = phone ? 28 : 34, gap = phone ? 150 : 220;
-    const width = phone ? { research: 372, ai: 372, production: 372 } : { research: 600, ai: 788, production: 992 };
+    const width = phone ? { research: 372, ai: 372, production: 372, ops: 372 } : { research: 600, ai: 788, production: 992, ops: 788 };
     const world = bd.world;
     const put = (html, x, y) => { world.insertAdjacentHTML('beforeend', html); const el = world.lastElementChild; el.style.left = x + 'px'; el.style.top = y + 'px'; return el; };
     world.innerHTML = '';

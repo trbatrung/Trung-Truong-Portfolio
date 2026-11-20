@@ -255,8 +255,22 @@ const AREAS = {
     flow: ['Brief', 'Storyboard', 'Edit', 'Sound & color', 'Final master'],
     item: ['Brand Film', 'Edit & planning · structure and pace'],
   },
+  ops: {
+    name: 'Operations', color: '#b08cf0', place: 'Independence Palace', role: 'CAO · Althea Room',
+    kpi: { v: '50+', l: 'Projects on one workflow', s: 'Workflows, audits and policy', short: 'projects' },
+    tiles: [['50+', 'Projects on one workflow'], ['10', 'Production team built']],
+    listTitle: 'Systems I set', list: [
+      ['01', 'Executive charter', 'Decision rights for QA, security and AI policy'],
+      ['02', 'App audits', 'Live runs, code reviews, a 53-feature check'],
+      ['03', 'Ops hub', 'Every team: milestone, health, blockers'],
+      ['04', 'Website workflow', 'Six stages, handoff rules, a 24-hour reply'],
+      ['05', 'Agency workflow', 'Briefing, review and delivery across 50+ projects'],
+      ['06', 'QC standards', 'Consistent output at scale'] ],
+    flow: ['Audit', 'Decide', 'Write the rule', 'Build the tool', 'Check'],
+    item: ['Website workflow', 'Althea Room · six stages, handoff rules'],
+  },
 };
-const ORDER = ['research', 'ai', 'production'];
+const ORDER = ['research', 'ai', 'production', 'ops'];
 
 // ---------- URL overrides
 const Q = new URLSearchParams(location.search);
@@ -417,6 +431,7 @@ const GROUPS = {
   research:   { start: 0.60, spread: 0.22, cx: -18.9, cz: 0,     norm: 13 },
   ai:         { start: 0.85, spread: 0.22, cx: 0,     cz: -19.4, norm: 13 },
   production: { start: 1.10, spread: 0.30, cx: 18.9,  cz: -5.8,  norm: 18 },
+  ops:        { start: 1.25, spread: 0.20, cx: -6.5,  cz: 20.9,  norm: 7 },
 };
 const POP = 0.35;
 const buildStart = (g, x, z) => { const G = GROUPS[g]; return G.start + G.spread * Math.min(1, Math.hypot(x - G.cx, z - G.cz) / G.norm); };
@@ -857,24 +872,10 @@ for (const [x, z, s] of [[-26.0, -32.4, 1.0], [-24.6, -34.9, 1.2], [-22.5, -32.6
       strut(g, new THREE.Vector3(0, ay, -2.6), new THREE.Vector3(x, TOP, -3.6 - i * 0.7), 0.025, '#efe9df'); } } }
 
 let clockHands = [];   // Ben Thanh's clock, in the Research area; the hands turn once a beat
-// Independence Palace: the long white building behind its screen of slender fins, a rooftop pavilion, the lawn and fountain
-{ const g = grp('base', -20.4, 20.4);
-  const WH = '#f4f2ec', GR = '#d8d6cf';
-  box(g, 9.0, 0.45, 4.0, GR, 0, 0, 0, 0.06);
-  box(g, 8.2, 2.5, 3.2, WH, 0, 0.45, -0.1, 0.05);
-  box(g, 7.8, 2.0, 0.05, '#5e6d72', 0, 0.7, 1.52, 0.01);                       // glass behind the fins
-  box(g, 8.8, 0.2, 3.8, WH, 0, 2.95, -0.05, 0.04);                             // the roof slab, overhanging
-  box(g, 2.6, 0.9, 1.6, WH, 0, 3.15, -0.4, 0.04); box(g, 2.9, 0.12, 1.9, GR, 0, 4.05, -0.4, 0.03);
-  box(g, 2.6, 0.12, 1.1, WH, 0, 1.15, 2.05, 0.03);                             // entrance canopy
-  for (const x of [-1.1, 1.1]) cyl(g, 0.05, 0.05, 0.72, WH, x, 0.45, 2.45, 8);
-  box(g, 7.0, 0.1, 1.9, N.grass, 0, 0, 3.45, 0.04);                            // the lawn, and its fountain
-  cyl(g, 0.55, 0.6, 0.22, '#f8f4ed', 0, 0.1, 3.45, 20); cyl(g, 0.46, 0.46, 0.05, '#8fc3d1', 0, 0.28, 3.45, 20); cyl(g, 0.05, 0.08, 0.35, '#f8f4ed', 0, 0.3, 3.45, 8); }
-const fins = new Inst(rbox(0.07, 2.2, 0.26, 0.02), mat('#fbfaf6', 0.6), 30);
-for (let i = 0; i < 26; i++) fins.add('base', -20.4 - 3.9 + i * 0.312, 1.75, 22.0);
 
 // Notre-Dame Cathedral: red brick, twin towers with slender iron spires, a rose window over three doors, the nave and apse
 // behind, Our Lady of Peace in the square. Like the other landmarks on this edge, it faces the camera so the facade reads.
-{ const g = grp('base', -7.5, 20.2);
+{ const g = grp('base', -17.5, 20.2);
   const BR = '#b65b3f', BRD = '#93472f', ST = '#efe4d2', SL = '#66767d', DK = '#3a302c', RF = '#7d4434', GLS = '#5a6f86';
   box(g, 3.0, 3.0, 5.0, BR, 0, 0, 0.2, 0.06); gable(g, 3.3, 1.4, 5.1, RF, 0, 3.0, 0.2);                       // nave
   box(g, 5.0, 2.7, 1.5, BR, 0, 0, -0.9, 0.06); gable(g, 5.2, 1.2, 1.6, RF, 0, 2.7, -0.9, Math.PI / 2);       // transept
@@ -981,7 +982,7 @@ const awning = new Inst(rbox(1, 0.05, 0.36, 0.01), mat('#ffffff', 0.7), 44, fals
   for (let k = 0; k < 6; k++) add(banner, W / 2 + 0.04, 1.6 + k * 1.45, f - 0.5 - (k % 2) * 0.9, { sy: rr(0.9, 1.3), color: pick(NEON) });
   for (const [lx, lz] of [[-1.4, -0.4], [0.2, 0.3], [1.5, -0.2]]) add(TH.tank, lx, H + 0.44, lz, { color: '#d4dadd' }); }
 // near side and promenade: tamarind trees, street-food carts with plastic stools
-for (const [x, z, s] of [[-13.6, 17.6, 0.95], [-12.4, 23.4, 0.8], [-1.4, 23.6, 0.8], [9.0, 17.1, 1.0], [14.6, 23.4, 0.85], [14.9, 17.6, 0.9], [-8.6, -24.3, 0.6], [-3.2, -24.3, 0.6], [3.2, -24.3, 0.6], [8.6, -24.3, 0.6]]) tree('base', x, z, s);
+for (const [x, z, s] of [[-13.6, 17.6, 0.95], [-12.4, 23.4, 0.8], [-23.6, 22.8, 0.8], [9.0, 17.1, 1.0], [14.6, 23.4, 0.85], [14.9, 17.6, 0.9], [-8.6, -24.3, 0.6], [-3.2, -24.3, 0.6], [3.2, -24.3, 0.6], [8.6, -24.3, 0.6]]) tree('base', x, z, s);
 const stools = new Inst(cylGeo(0.13, 0.15, 0.3, 12), mat('#ffffff', 0.6), 24);
 function cart(x, z, ry, n) {
   const g = grp('base', x, z, 0.2, { ry });
@@ -1018,7 +1019,7 @@ const hubRings = [];
   for (const y of [0.12, 0.6, 1.08]) cyl(g, 1.25, 1.3, 0.34, '#ffffff', 0, y, 0, 40);
   for (const y of [0.47, 0.95]) { const m = glowMat('#7fe3d4', 1.0, true); cyl(g, 1.22, 1.22, 0.12, m, 0, y, 0, 40); hubRings.push(m); }
   cyl(g, 1.0, 1.05, 0.3, '#1f1d1b', 0, 1.42, 0, 8); mesh(new THREE.TorusGeometry(1.03, 0.04, 8, 8).rotateX(Math.PI / 2), glowMat(ACC, 1.0), 0, 1.72, 0, g);
-  ORDER.forEach(k => { const a = AREAS[k], d = { research: [-1, 0], ai: [0, -1], production: [1, 0] }[k];
+  ORDER.forEach(k => { const a = AREAS[k], d = { research: [-1, 0], ai: [0, -1], production: [1, 0], ops: [0, 1] }[k];
     const s = box(g, 1.1, 0.02, 0.2, a.color, d[0] * 2.15, 0.12, d[1] * 2.15, 0.01); s.rotation.y = Math.atan2(-d[1], d[0]); }); }
 const halos = [];
 for (const [r, y, k, tilt] of [[2.0, 1.2, 1, 0.12], [2.35, 1.85, -1, -0.09]]) {
@@ -1039,6 +1040,25 @@ function pad(key, group, cx, cz, w, d, color) {
   ring.position.set(cx, 0.02, cz); ring.userData.noAO = true; scene.add(ring); selRings[key] = ring;
 }
 const curbStripe = (group, x, z, w, d, color) => { const g = grp(group, x, z); box(g, w, 0.215, d, color, 0, 0, 0, 0.03); };
+
+// ================= OPERATIONS: the Independence Palace, between the cathedral and the post office =================
+// The long white building behind its screen of slender fins, a rooftop pavilion, the lawn and fountain, on a lilac floor
+const PAL = { x: -6.5, z: 19.8 };
+pad('ops', 'ops', PAL.x, 20.9, 10.4, 6.8, AREAS.ops.color);
+{ const g = grp('ops', PAL.x, PAL.z, PAD_Y);
+  const WH = '#f4f2ec', GR = '#d8d6cf';
+  box(g, 9.0, 0.45, 4.0, GR, 0, 0, 0, 0.06);
+  box(g, 8.2, 2.5, 3.2, WH, 0, 0.45, -0.1, 0.05);
+  box(g, 7.8, 2.0, 0.05, '#5e6d72', 0, 0.7, 1.52, 0.01);                       // glass behind the fins
+  box(g, 8.8, 0.2, 3.8, WH, 0, 2.95, -0.05, 0.04);                             // the roof slab, overhanging
+  box(g, 2.6, 0.9, 1.6, WH, 0, 3.15, -0.4, 0.04); box(g, 2.9, 0.12, 1.9, GR, 0, 4.05, -0.4, 0.03);
+  box(g, 2.6, 0.12, 1.1, WH, 0, 1.15, 2.05, 0.03);                             // entrance canopy
+  for (const x of [-1.1, 1.1]) cyl(g, 0.05, 0.05, 0.72, WH, x, 0.45, 2.45, 8);
+  box(g, 7.0, 0.1, 1.9, N.grass, 0, 0, 3.45, 0.04);                            // the lawn, and its fountain
+  cyl(g, 0.55, 0.6, 0.22, '#f8f4ed', 0, 0.1, 3.45, 20); cyl(g, 0.46, 0.46, 0.05, '#8fc3d1', 0, 0.28, 3.45, 20); cyl(g, 0.05, 0.08, 0.35, '#f8f4ed', 0, 0.3, 3.45, 8); }
+const fins = new Inst(rbox(0.07, 2.2, 0.26, 0.02), mat('#fbfaf6', 0.6), 30);
+for (let i = 0; i < 26; i++) fins.add('ops', PAL.x - 3.9 + i * 0.312, 1.75 + PAD_Y, PAL.z + 1.6);
+lamp('ops', '#d9c8ff', 7, 7, PAL.x, 1.6, PAL.z + 2.6, 0); pool('ops', PAL.x, PAL.z + 2.9, 3.0, '#c9b2ff', 0.32);
 
 // ================= RESEARCH: inside Ben Thanh Market (warm tungsten) =================
 {
@@ -1463,7 +1483,7 @@ walker('AI side', [-6, -14.4], [[6, -14.4], [-6, -14.4]]);
 walker('near side', [-6, 14.4], [[6, 14.4], [-6, 14.4]]);
 
 // ================= data arcs, packets, hover bots =================
-const ARC_END = { research: new THREE.Vector3(-17.6, 1.7, 0.6), ai: new THREE.Vector3(0, 2.9, -17.25), production: new THREE.Vector3(17.4, 1.8, -4.2) };
+const ARC_END = { research: new THREE.Vector3(-17.6, 1.7, 0.6), ai: new THREE.Vector3(0, 2.9, -17.25), production: new THREE.Vector3(17.4, 1.8, -4.2), ops: new THREE.Vector3(-6.5, 4.5, 19.4) };
 const arcs = {};
 const packets = new Inst(new THREE.SphereGeometry(0.11, 12, 10), glowMat('#ffffff', 1.4), 30, false);
 for (const k of ORDER) {
@@ -1473,7 +1493,7 @@ for (const k of ORDER) {
   m.userData.noAO = true; m.renderOrder = 3; piece(m, 'hub', { start: GROUPS[k].start + 0.3 });
   arcs[k] = { curve, m };
   for (let i = 0; i < 4; i++) {
-    const out = i % 2 === 0, ph = i / 4 + (k === 'ai' ? 0.1 : k === 'production' ? 0.2 : 0);
+    const out = i % 2 === 0, ph = i / 4 + (k === 'ai' ? 0.1 : k === 'production' ? 0.2 : k === 'ops' ? 0.3 : 0);
     packets.add('hub', b.x, b.y, b.z, { color: AREAS[k].color, start: GROUPS[k].start + 0.3, anim: (S, t) => {
       const u = fract(2 * t / D + ph), p = curve.getPoint(out ? u : 1 - u); S.x = p.x; S.y = p.y; S.z = p.z;
       const s = Math.max(1e-3, Math.sin(Math.PI * u)); S.sx = S.sy = S.sz = s; } });
@@ -1481,10 +1501,10 @@ for (const k of ORDER) {
 }
 // hover bots: dock at the hub, fly out, work inside their area, fly back; one round trip per loop
 const botBody = new Inst(rbox(0.56, 0.3, 0.56, 0.14), mat('#ffffff', 0.4), 12), botLight = new Inst(cylGeo(0.12, 0.14, 0.08, 14), glowMat('#ffffff', 1.3), 12, false), botUnder = new Inst(disc(0.22, 0.02).rotateX(-Math.PI / 2), glowMat('#ffffff', 1.2), 12, false);
-const BOT_SPOTS = { research: [[-17.0, -1.4], [-16.4, 6.0]], ai: [[-4.2, -17.0], [3.0, -16.9], [11.2, -17.1]], production: [[16.4, -1.0], [16.6, -13.4]] };
-let dockI = 0;
+const BOT_SPOTS = { research: [[-17.0, -1.4], [-16.4, 6.0]], ai: [[-4.2, -17.0], [3.0, -16.9], [11.2, -17.1]], production: [[16.4, -1.0], [16.6, -13.4]], ops: [[-9.6, 23.4], [-3.4, 23.4]] };
+let dockI = 0; const BOTS = ORDER.reduce((n, k) => n + BOT_SPOTS[k].length, 0);
 for (const k of ORDER) BOT_SPOTS[k].forEach(([sx, sz], j) => {
-  const da = (dockI++ / 7) * TAU + 0.3, dx = Math.cos(da) * 2.2, dz = Math.sin(da) * 2.2, ph = j / BOT_SPOTS[k].length;
+  const da = (dockI++ / BOTS) * TAU + 0.3, dx = Math.cos(da) * 2.2, dz = Math.sin(da) * 2.2, ph = j / BOT_SPOTS[k].length;
   const CRU = 3.6, F = PAD_Y + 0.75;
   const keys = [[0, dx, 0.55, dz], [0.9, dx, 0.55, dz], [1.5, dx, CRU, dz], [3.9, sx, CRU, sz], [4.5, sx, F, sz], [6.9, sx, F, sz], [7.5, sx, CRU, sz], [9.4, dx, CRU, dz], [10, dx, 0.55, dz]];
   const at = t => { t = fract(t / D + ph) * D; let i = 0; while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
@@ -1503,6 +1523,7 @@ const ICON = {
   research: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
   ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
   production: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 9l3-5 4 1-3 5M10 5l4 1-3 4M14 6l4 1-2 3"/></svg>',
+  ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V2.5h6V4M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3M15 10.5h1.5M15 16.5h1.5"/></svg>',
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let selected = CONFIG.selected, hot = null;   // hot: the area under the pointer, or the one the map is pointing at
@@ -1593,7 +1614,7 @@ function select(k, open = true) {
   if (open && EMBED && parent !== window) parent.postMessage({ type: 'studio:area', area: k }, '*');
   if (EXPORT || paused) draw(lastT);
 }
-const ANCHOR = { research: new THREE.Vector3(-18.9, 3.6, 0), ai: new THREE.Vector3(-4.6, 3.0, -16.9), production: new THREE.Vector3(19.0, 4.6, -6.0) };
+const ANCHOR = { research: new THREE.Vector3(-18.9, 3.6, 0), ai: new THREE.Vector3(-4.6, 3.0, -16.9), production: new THREE.Vector3(19.0, 4.6, -6.0), ops: new THREE.Vector3(-6.5, 5.0, 19.6) };
 const HUB_ANCHOR = new THREE.Vector3(0, 3.2, 0);
 const _v = new THREE.Vector3();
 const place = (elm, v) => { _v.copy(v).project(camera); elm.style.transform = `translate(${((_v.x + 1) / 2 * W).toFixed(1)}px, ${((1 - _v.y) / 2 * H).toFixed(1)}px) translate(-50%, -100%)`; };
@@ -1634,7 +1655,7 @@ function frameCamera() {
   const free = freeRect();
   const pts = [];                                                            // the ground of the block and its river
   for (const x of [-29, 25.6]) for (const z of [-31, 25]) for (const y of [-3.2, 1.5]) pts.push(new THREE.Vector3(x, y, z));
-  pts.push(new THREE.Vector3(-7.5, 7.0, 20.2), new THREE.Vector3(4.0, 3.6, 20.6));
+  pts.push(new THREE.Vector3(-17.5, 7.0, 20.2), new THREE.Vector3(-6.5, 4.6, 19.8), new THREE.Vector3(4.0, 3.6, 20.6));
   // and the skyline, so a wide, short screen doesn't cut the towers off: Landmark 81, Bitexco, the bridge pylon,
   // the Ba Son towers, 42 Nguyen Hue
   pts.push(new THREE.Vector3(13.5, 19.2, -33.6), new THREE.Vector3(-19.6, 14.8, -19.7), new THREE.Vector3(-6.4, 12.8, -31.6),
