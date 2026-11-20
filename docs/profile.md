@@ -32,6 +32,47 @@ From Ethan's CV, via `copy-rewrite-brief.md` (2026-08). These are the only facts
   subscribers, contributed to 1M in under a year. Built and managed a production team of 10.
   Produced course content for Udemy, Skillshare, Coursera.
 
+### Added from Ethan's updated CV (2026-11-20)
+- **Edge8:** turnaround measured in days rather than weeks. Translates technical product material
+  into scripts non-technical audiences follow without losing accuracy.
+- **4Front:** managed client feedback and revisions independently. Also personal films (edit only).
+- **Arrowhead:** scoped work and set timelines and budgets for freelancers and partners.
+  Delivered brand and campaign work across video, key art, branding assets and photography art
+  direction for client launches. Standardized briefing, review and delivery across 50+ projects.
+- **Mike Dee:** implemented and maintained quality control standards to hold output at scale.
+- **Skills (CV wording):** Operations = workflow design, SOP development, team leadership,
+  briefing and directing external partners, QC systems, client consultation. Extra tools:
+  Premiere Pro, After Effects, Photoshop, Descript, Midjourney, Runway, Flo.
+
+### Althea Room (from Ethan's Althea summary, 2026-11-20)
+- **Althea Room · Oct 2026 to present.** A volunteer startup building a family of wellbeing apps,
+  about 45 people across several time zones. Joined 27 Oct 2026 as product researcher and
+  builder. Made **Chief Administrative Officer (CAO)** on 4 Nov 2026: workflows, QA and release
+  audits, security and AI policy.
+- **Audits and research:** Althea Life UI/UX audit (16 screens live plus four code audits, a
+  roadmap and plan; the Life team adopted the follow-up lean plan as its working process). Life vs
+  Focus overlap study (both apps run, 12 screenshots, EN and VI decks). Althea Mind audit (three
+  versions against a 53-feature list: web 46, Android 40, iOS 9; reframed around the product's
+  promise in a 12-slide Vietnamese deck). Company website audit (the web team took it as its fix
+  plan). App testing round for Life, Focus and Tale. One-page roadmap for all 10 apps.
+- **Built:** Focus "Gacha 1.0" (one spin per session, no paid spins; spec, playable prototype, PR
+  merged 8 Nov). Team page as a 3D galaxy (45 people, 8 team clusters, crawlable list, mobile
+  fallback, portraits 2,876KB to 123KB, 96% lighter; 58-second explainer film). Vietnamese copy
+  guardrail (writing guide plus automatic checker).
+- **Ops and systems:** rewrote the executive charter with decision rows for QA audits and for
+  security, access and AI policy (accepted by the CEO). Made the case for moving repositories to
+  a company GitHub organisation (created the next day). AI security review: keys belong on the
+  server, one per team, with a usage cap. OPS Hub (every team's milestone, health and blockers,
+  plus a company decision queue; used daily with the COO). Design request system in Notion.
+  Six-stage website workflow in Notion (handoff rules, 24-hour reply rule, card template, 13 live
+  items; built and announced in under a day). Website release diagnosis (wording lived in two
+  places, nothing reviewed before live). Hiring tracker per app. Onboarding and fair-removal
+  rules. Summarised 10 weeks of company chat into a handoff document on day six. Coaching app
+  leads, including temporary technical co-lead for one team.
+- **Do not claim yet:** the galaxy page is not live; the Mind audit's five decisions have not been
+  taken; the website workflow and hiring tracker have no results yet; the site's wording is still
+  being settled. No names of people, and nothing about internal conflicts or terms.
+
 ## From Ethan directly (2026-10-25)
 - **Code and stacks.** In his words: "i understand structure and can know the stacks". Backed by
   the record above:
@@ -49,8 +90,10 @@ From Ethan's CV, via `copy-rewrite-brief.md` (2026-08). These are the only facts
 
 ## Do not claim
 - Working at or leading an international network agency.
-- Currently managing an in-house creative team. Ethan is a solo operator now. Team leadership is
-  Arrowhead and Mike Dee.
+- Currently managing an in-house creative team. At Edge8 Ethan is a solo operator. At Althea Room
+  (since Oct 2026) he runs operations as CAO across about 45 volunteers: say he sets workflows,
+  audits and policy, not that he manages a team of 45. Earlier team leadership is Arrowhead and
+  Mike Dee.
 - Director credit on anything that was an editing engagement.
 - Any metric or client name not listed above.
 

@@ -52,8 +52,9 @@ proof of judgment. AI is not the headline, the eyebrow or the first thing a read
   with its role.
 - An editing engagement is described by the creative decisions inside the edit. It is never called
   a directed piece.
-- Team leadership is past tense (Arrowhead, Mike Dee). Today Ethan is a solo operator at Edge8.
-  Never imply a current in-house team.
+- Team leadership: Arrowhead and Mike Dee in the past. Today Ethan is a solo operator at Edge8,
+  and since Oct 2026 CAO at Althea Room, a volunteer app studio, where he owns workflows, audits
+  and policy (see `profile.md`). Never imply an in-house creative team that reports to him.
 - No metric or client name that isn't in the verified facts (`profile.md`). Ask rather than fill
   a gap. Failure stories in particular come from Ethan, never from the writer.
 
