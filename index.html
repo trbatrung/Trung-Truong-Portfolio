@@ -613,6 +613,7 @@
   .sk-log li { display: grid; grid-template-columns: 2.4em 1fr; padding: 8px 0; border-bottom: 1px dashed #ececec; }
   .sk-log li:last-child { border-bottom: 0; }
   .sk-log span { color: #4f9fe6; }
+  .sk-log.op span { color: var(--c); }   /* the Operations block's list, in its lilac */
   .sk-log b { font-weight: 600; color: #111; }
   .sk-log em { display: block; font-style: normal; color: #8a8a8a; }
   .sk-log li.no span, .sk-log li.no b { color: #c56b1e; }
@@ -850,14 +851,14 @@
 </template>
 
 <!-- ---------- SKILLS ----------
-     Three blocks in the heyclicky style, one per area of the map. "See" opens that area on the
+     Four blocks in the heyclicky style, one per area of the map. "See" opens that area on the
      board. The tool-tests log is the one source for the board's sticky notes. -->
 <section id="skills">
   <div class="wrap">
     <div class="sec-head reveal">
       <div>
         <div class="idx fname">what-i-do.md</div>
-        <h2>Three skills, one owner.</h2>
+        <h2>Four skills, one owner.</h2>
       </div>
       <div class="aside">Rates<br>on request</div>
     </div>
@@ -927,6 +928,32 @@
         <div class="chat">
           <p class="bub ask">The AI drafts never land close to final.</p>
           <div class="re"><span class="av" aria-hidden="true">E</span><p class="bub">So every job starts from a structured brief. Now the first pass lands close.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="skill flip reveal" style="--c:#b08cf0">
+      <div class="sk-copy">
+        <div class="sk-tag mono"><i></i>04 · Operations</div>
+        <h3>Set how it runs</h3>
+        <p class="sk-line">Who decides what, how work moves, and what gets checked before it ships. CAO at Althea Room today. Two teams built before it.</p>
+        <button type="button" class="sk-go" data-area="ops">See the operations ↗</button>
+      </div>
+      <div class="sk-demo">
+        <div class="mac">
+          <div class="mac-bar"><div class="mac-lights"><i></i><i></i><i></i></div><span class="mac-title">ops-hub.sheet</span></div>
+          <ol class="sk-log op">
+            <li><span>01</span><p><b>Executive charter</b><em>A decision owner for every row.</em></p></li>
+            <li><span>02</span><p><b>App audits</b><em>Three apps. Findings became roadmaps.</em></p></li>
+            <li><span>03</span><p><b>Website workflow</b><em>Six stages, a 24-hour reply.</em></p></li>
+            <li><span>04</span><p><b>AI key policy</b><em>Keys on the server, one per team.</em></p></li>
+            <li><span>05</span><p><b>Agency workflow</b><em>50+ projects, one way of working.</em></p></li>
+          </ol>
+        </div>
+        <div class="wave" aria-hidden="true"></div>
+        <div class="chat">
+          <p class="bub ask">Nobody knows who decides what.</p>
+          <div class="re"><span class="av" aria-hidden="true">E</span><p class="bub">So I wrote it down. One charter, an owner for every decision.</p></div>
         </div>
       </div>
     </article>
@@ -1741,14 +1768,14 @@
     const skills = [...document.querySelectorAll('#skills .skill')];
     if (!skills.length) return;
     const margin = docLeft(document.querySelector('#skills .wrap')), L = margin / 2, R = W - margin / 2;
-    const blocks = [skills[0], skills[1], skills[2], document.getElementById('diagnosis'), document.getElementById('about'), document.getElementById('contact')];
-    const labels = [skills[0].querySelector('.sk-tag'), skills[1].querySelector('.sk-tag'), skills[2].querySelector('.sk-tag'), document.querySelector('#diagnosis .idx'), null, document.querySelector('#contact .idx')];
-    const lanes = [L, R, L, R, L];
+    const blocks = [skills[0], skills[1], skills[2], skills[3], document.getElementById('diagnosis'), document.getElementById('about'), document.getElementById('contact')];
+    const labels = [skills[0].querySelector('.sk-tag'), skills[1].querySelector('.sk-tag'), skills[2].querySelector('.sk-tag'), skills[3].querySelector('.sk-tag'), document.querySelector('#diagnosis .idx'), null, document.querySelector('#contact .idx')];
+    const lanes = [L, R, L, R, R, L];   // Operations and Diagnosis share the right lane, so Diagnosis keeps its side
     const contactX = W / 2 + 230;
-    const STOPS = [[0, 'benthanh', '#4f9fe6', 'Ben Thanh'], [1, 'studio', '#e6a15b', 'Studio lot'], [2, 'bitexco', '#57cbbb', 'Bitexco'], [3, 'palace', '#e0614f', 'The Palace'], [5, 'cafe', '#e6a15b', '42 Nguyen Hue']];
+    const STOPS = [[0, 'benthanh', '#4f9fe6', 'Ben Thanh'], [1, 'studio', '#e6a15b', 'Studio lot'], [2, 'bitexco', '#57cbbb', 'Bitexco'], [3, 'palace', '#b08cf0', 'The Palace'], [6, 'cafe', '#e6a15b', '42 Nguyen Hue']];   // the Palace is Operations now, as on the map
     const stops = STOPS.map(([b, key, c, name]) => {
       const y = docTop(labels[b]) + 9;
-      const x = compact ? Math.min(W - 44, textEnd(labels[b]) + (W <= 760 ? 56 : 72)) : b === 5 ? contactX : lanes[b];
+      const x = compact ? Math.min(W - 44, textEnd(labels[b]) + (W <= 760 ? 56 : 72)) : b === 6 ? contactX : lanes[b];
       return { key, c, name, x, y };
     });
     heroH = hero.offsetHeight;
