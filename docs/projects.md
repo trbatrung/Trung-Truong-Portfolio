@@ -78,6 +78,11 @@ Three systems. **Role: director, end to end** (confirmed 2026-10-08). Ethan dele
 - Also in AI Systems, not yet tied to a system: **8 Edges Portal Tour** (`asW50LOVYrs`, 4:36,
    uploaded 2026-10-12). Added at Ethan's request and placed loose on the desktop. Which system
    made it (or whether it's a fourth one) is still to confirm.
+- Also in AI Systems, not tied to a system: two **AI spec ads**, added 2026-12-22 at Ethan's request.
+  Generated with Dreamina. Spec work, not commissioned by either brand, so always label them "Spec Ad".
+  Both are unlisted on YouTube; if either is set to private, it stops playing on the site.
+   - Nere Stori Cabin Suitcase (`HGj_aba0QRo`, 0:08)
+   - Restrap Race Frame Bag (`A-QKwe025WU`, 0:08)
 2. **Avatar video at volume.** HeyGen + ElevenLabs.
    - Videos: Executive Scale (Shorts `WlB4_OJTftM`), Brand Presence (Shorts `3stIKPZL_00`)
    - What changed: "At volume, AI artifacts slip through. QC now runs inline at every stage, with no
@@ -141,6 +146,8 @@ Shown in each video's window on the site. Written from the YouTube title, the Yo
 - **Executive Scale** (1:19, `WlB4_OJTftM`): A 79-second avatar-led short arguing that launching an AI program is only the first step.
 - **Brand Presence** (0:43, `3stIKPZL_00`): A 43-second avatar-led short built on one number: 64.8% of Vietnamese are looking for a new job.
 - **AI Language Lesson** (1:11, `8EKCg3SiSPI`): A 71-second German lesson on booking an appointment at the Bürgeramt, the local citizens' office.
+- **Nere Stori Cabin Suitcase** (0:08, `HGj_aba0QRo`): An eight-second AI spec ad for the Nere Stori cabin suitcase: one orange case, wheeled through the airport, the street and the station.
+- **Restrap Race Frame Bag** (0:08, `A-QKwe025WU`): An eight-second AI spec ad for the Restrap Race Frame Bag: packed, fitted to the bike, then out on the road.
 
 ## Retired
 - **Feedflo** (`J0j3ZWbqS5s`, Impact Film · Mogler Farms). Off the boards since 2026-10-27 at Ethan's request ("remove feedflo from the feed at all"), but still in the no-JavaScript fallback list ("leave it in fallback, just remove on the main").
