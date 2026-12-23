@@ -135,9 +135,9 @@ Ethan: "add a 4th area" for the PM, audit and team work, and "move the IP to mid
 - **Site:** a fourth button, Operations ↗, in the hero control and on the board. `operations.board` has the
   note `operations.md` (the full story) and lilac stickies in two folders: Althea Room · CAO, and Before
   (Arrowhead, Mike Dee). Facts only from `profile.md`; the "do not claim yet" Althea list still holds.
-- **Skill block 04 · Operations** (2026-11-20): "Set how it runs", an `ops-hub.sheet` window with five rows,
-  and the chat "Nobody knows who decides what." / "So I wrote it down. One charter, an owner for every
-  decision." The heading is now "Four skills, one owner."
+- **Skill block 04 · Operations** (2026-11-20, live 2026-12-23): "Set how it runs", an `ops-hub.sheet` window with five rows,
+  and the chat "Nobody knows who decides what." / "So I put it in the charter: who decides on
+  QA, security and AI." The heading is now "Four skills, one owner."
 - **The route:** the Palace stop moved from Diagnosis to the Operations block, in lilac, as on the map.
   Operations and Diagnosis share the right lane, so Diagnosis keeps its side but has no place of its own now.
 - **Not changed yet:** the H1 line and the proof strip. `img/map-still.jpg` (the no-WebGL fallback) still
