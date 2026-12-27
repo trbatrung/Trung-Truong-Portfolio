@@ -607,6 +607,9 @@
   .sk-media { position: relative; aspect-ratio: 16/9; background: #111; overflow: hidden; }
   .sk-media .crop { transform: scale(1.34); }   /* a widescreen film: its thumbnail has the black bars baked in */
   .sk-media > * { position: absolute; inset: 0; width: 100%; height: 100%; }   /* Safari won't stretch a child to an aspect-ratio box */
+  .dt-poster .loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  .dt-poster .loop.on { opacity: 1; }
+  .dt-poster iframe.loop { transform: scale(1.34); }
   .sk-media img, .sk-media iframe { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
   /* tool-tests.log */
   .sk-log { list-style: none; padding: 8px 20px 10px; font: 13px/1.45 var(--mono); }
@@ -903,7 +906,7 @@
       <div class="sk-demo">
         <div class="mac">
           <div class="mac-bar"><div class="mac-lights"><i></i><i></i><i></i></div><span class="mac-title">joe-schaeffer.mov</span><span class="mac-len">5:59</span></div>
-          <div class="sk-media"><button class="dt-poster" data-yt="jH6LaZDXNMs" aria-label="Play Joe Schaeffer"><img class="crop" src="https://img.youtube.com/vi/jH6LaZDXNMs/maxresdefault.jpg" alt="" loading="lazy"><span class="dt-play"></span></button></div>
+          <div class="sk-media"><button class="dt-poster" data-yt="jH6LaZDXNMs" data-loop="yt" data-from="30" aria-label="Play Joe Schaeffer"><img class="crop" src="https://img.youtube.com/vi/jH6LaZDXNMs/maxresdefault.jpg" alt="" loading="lazy"><span class="dt-play"></span></button></div>
         </div>
         <div class="wave" aria-hidden="true"></div>
         <div class="chat">
@@ -924,7 +927,7 @@
       <div class="sk-demo">
         <div class="mac">
           <div class="mac-bar"><div class="mac-lights"><i></i><i></i><i></i></div><span class="mac-title">founder-intro.mov</span><span class="mac-len">1:07</span></div>
-          <div class="sk-media"><button class="dt-poster" data-yt="pR03yYZbI8E" aria-label="Play Founder Intro"><img src="https://img.youtube.com/vi/pR03yYZbI8E/maxresdefault.jpg" alt="" loading="lazy"><span class="dt-play"></span></button></div>
+          <div class="sk-media"><button class="dt-poster" data-yt="pR03yYZbI8E" data-loop="media/founder-intro-loop.mp4" aria-label="Play Founder Intro"><img src="https://img.youtube.com/vi/pR03yYZbI8E/maxresdefault.jpg" alt="" loading="lazy"><span class="dt-play"></span></button></div>
         </div>
         <div class="wave" aria-hidden="true"></div>
         <div class="chat">
@@ -1396,6 +1399,29 @@
     poster.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(poster.dataset.yt)}?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(poster.getAttribute('aria-label'))}"></iframe>`;
   }
   document.querySelectorAll('.sk-media .dt-poster').forEach(p => p.addEventListener('click', () => playPoster(p)));
+
+  // the page's video windows play a silent loop while they're on screen; a click still opens the film with sound
+  const loops = new IntersectionObserver(es => es.forEach(({ target: p, isIntersecting: seen }) => {
+    let l = p.querySelector('.loop');
+    if (!seen) { if (l) { if (l.pause) l.pause(); else l.remove(); } return; }
+    if (l) { l.play?.().catch(() => {}); return; }
+    if (p.dataset.loop === 'yt') {   // no short clip of the original yet, so it streams; swap data-loop for media/<clip>.mp4 when there is one
+      l = document.createElement('iframe');
+      const id = p.dataset.yt;
+      l.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}&start=${p.dataset.from || 0}&disablekb=1&enablejsapi=1`;
+      l.allow = 'autoplay'; l.tabIndex = -1; l.referrerPolicy = 'strict-origin-when-cross-origin';
+      const quiet = () => l.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'] }), 'https://www.youtube-nocookie.com');   // muted autoplay turns captions on
+      l.addEventListener('load', () => [1500, 3000, 4300].forEach(ms => setTimeout(quiet, ms)));
+      l.addEventListener('load', () => setTimeout(() => l.classList.add('on'), 4500));   // by then the player's own title bar has gone
+    } else {
+      l = Object.assign(document.createElement('video'), { src: p.dataset.loop, muted: true, loop: true, playsInline: true });
+      l.addEventListener('playing', () => l.classList.add('on'), { once: true });
+      l.play().catch(() => {});
+    }
+    l.classList.add('loop'); l.setAttribute('aria-hidden', 'true');
+    p.querySelector('.dt-play').before(l);
+  }), { threshold: 0.35 });
+  if (!still.matches && !navigator.connection?.saveData) document.querySelectorAll('.dt-poster[data-loop]').forEach(p => loops.observe(p));
 
   // ----- window content -----
   // Kept short on purpose: title, the video, one line, one line of facts. AI-system details live in

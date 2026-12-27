@@ -384,6 +384,33 @@ function glowMat(hex = '#ffffff', k = 0.8, own = false) {
   if (!own) matCache.set(key, m);
   return m;
 }
+// ---------- real work on the map's screens: one small silent loop for the AI floor, film stills for the LED wall
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const screenMat = tex => new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+const aiReel = (() => {   // two clips side by side in one file, so the browser decodes one video
+  const v = document.createElement('video');
+  Object.assign(v, { src: '../media/map-ai-screens.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' });
+  const play = () => { if (!window.__held && !document.hidden && !STILL) v.play().catch(() => {}); else v.pause(); };
+  addEventListener('hold', play); document.addEventListener('visibilitychange', play); play();
+  return v;
+})();
+const aiTex = new THREE.VideoTexture(aiReel); aiTex.colorSpace = THREE.SRGBColorSpace;
+const halfPlane = (w, h, i) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (uv.getX(k) + i) / 2); return g; };   // one upload per frame feeds both screens
+function ledWall(g, w, h, y) {   // stills from the films, each drifting slowly and dissolving into the next; every still is uploaded once
+  const HOLD = 3.5, FADE = 0.7, L = new THREE.TextureLoader().setCrossOrigin('anonymous');
+  const shots = [['jH6LaZDXNMs', 0.46], ['pNw0LhYSSv4', 0.3], ['gom6gM6hxyU', 0.5], ['MTw-beRT1Ro', 0.36]].map(([id, cy]) => {   // cy: where the crop centers, top to bottom
+    const s = { cy, on: false }; s.tex = L.load(`https://img.youtube.com/vi/${id}/maxresdefault.jpg`, () => { s.on = true; }); s.tex.colorSpace = THREE.SRGBColorSpace; return s; });
+  const [back, front] = [0, 1].map(k => { const m = mesh(new THREE.PlaneGeometry(w, h), screenMat(shots[k].tex), 0, y, k * 0.01, g); m.castShadow = m.visible = false; return m; });
+  front.material.transparent = true;
+  const show = (m, k, age) => { const { tex, cy } = shots[k], im = tex.image, rx = 1 / (1.02 + 0.025 * age), ry = rx * im.width * h / (w * im.height);
+    m.material.map = tex; tex.repeat.set(rx, ry); tex.offset.set((1 - rx) / 2, clamp(1 - cy - ry / 2, 0, 1 - ry)); };
+  return () => {   // the color panels show until the stills are in
+    if (!back.visible && !(back.visible = shots.every(s => s.on))) return;
+    const u = STILL ? 0 : performance.now() / 1000 / HOLD, k = Math.floor(u) % shots.length, age = (u % 1) * HOLD, f = age - HOLD + FADE;
+    show(back, k, age + FADE); front.visible = f > 0;
+    if (f > 0) { show(front, (k + 1) % shots.length, f); front.material.opacity = f / FADE; }
+  };
+}
 const matOf = c => typeof c === 'string' ? mat(c) : c;
 const geoCache = new Map();
 function rbox(w, h, d, r = 0.06) {
@@ -1220,6 +1247,10 @@ lamp('ops', '#d9c8ff', 7, 7, PAL.x, 1.6, PAL.z + 2.6, 0); pool('ops', PAL.x, PAL
     };
     lamp(G, '#4ff0d8', 20, 8, HX, 2.2, HZ, 1); pool(G, HX, HZ, 3.0, '#3fd9c4', 0.45, PAD_Y + 0.012, 1);
   }
+  // two screens on the glass wall: the AI spec ads, playing
+  for (const [x, i] of [[-4.15, 0], [4.15, 1]]) {
+    const g = grp(G, x, -23.02, PAD_Y); box(g, 4.4, 2.5, 0.08, N.dark, 0, 0.8, 0, 0.03);
+    const m = mesh(halfPlane(4.24, 2.34, i), screenMat(aiTex), 0, 2.05, 0.045, g); m.castShadow = false; }
   // 3. AI lesson: a board that writes itself, a presenter screen, empty seats
   { const g = grp(G, 8.6, -23.06, PAD_Y); box(g, 4.4, 1.35, 0.06, '#2f3b3a', 0, 0.45, 0, 0.03); box(g, 1.2, 0.16, 0.02, glowMat(C, 0.7), -1.45, 1.55, 0.04, 0.01); }
   const chalk = new Inst(rbox(1, 0.05, 0.012, 0.006), glowMat('#ffffff', 0.7), 8, false);
@@ -1339,6 +1370,7 @@ let recMat;
   const skyTop = new THREE.Color('#4f9fe6'), skyMid = new THREE.Color('#e8573f'), skyLow = new THREE.Color('#f6c37a'), tmp = new THREE.Color();
   for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) panels.add(G, LX - 3.15 + c * 0.9, FL + 0.7 + r * 0.75, -22.63, { anim: (S, t) => {
     const u = clamp(r / 2 + 0.18 * wave(t, 1, c / 8)); S.c = (u > 0.5 ? tmp.copy(skyMid).lerp(skyTop, (u - 0.5) * 2) : tmp.copy(skyLow).lerp(skyMid, u * 2)).clone(); } });
+  { const draw = ledWall(grp(G, LX, -22.6, FL), 6.9, 2.25, 1.53); lastPiece().anim = draw; }
   person(G, LX, LZ, { floor: FL, shirt: '#f4efe6', anim: t => ({ x: LX + 0.25 * wave(t, 1), z: LZ, ry: 0.3 * wave(t, 2), bob: 0.02 * Math.max(0, wave(t, 4)) }) });
   { const bx = 17.0, bz = -15.0, g = grp(G, bx, bz, FL);
     box(g, 1.3, 0.25, 1.1, N.dark, 0, 0.12, 0, 0.05);
@@ -1614,7 +1646,7 @@ function select(k, open = true) {
   if (open && EMBED && parent !== window) parent.postMessage({ type: 'studio:area', area: k }, '*');
   if (EXPORT || paused) draw(lastT);
 }
-const ANCHOR = { research: new THREE.Vector3(-18.9, 3.6, 0), ai: new THREE.Vector3(-4.6, 3.0, -16.9), production: new THREE.Vector3(19.0, 4.6, -6.0), ops: new THREE.Vector3(-6.5, 5.0, 19.6) };
+const ANCHOR = { research: new THREE.Vector3(-18.9, 3.6, 0), ai: new THREE.Vector3(-4.6, 0.5, -16.9), production: new THREE.Vector3(19.0, 4.6, -6.0), ops: new THREE.Vector3(-6.5, 5.0, 19.6) };
 const HUB_ANCHOR = new THREE.Vector3(0, 3.2, 0);
 const _v = new THREE.Vector3();
 const place = (elm, v) => { _v.copy(v).project(camera); elm.style.transform = `translate(${((_v.x + 1) / 2 * W).toFixed(1)}px, ${((1 - _v.y) / 2 * H).toFixed(1)}px) translate(-50%, -100%)`; };

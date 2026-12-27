@@ -143,10 +143,26 @@ Ethan: "add a 4th area" for the PM, audit and team work, and "move the IP to mid
 - **Not changed yet:** the H1 line and the proof strip. `img/map-still.jpg` (the no-WebGL fallback) still
   shows the old layout.
 
+## Moving work (2026-12-23, local, not live yet)
+Ethan: "mock up the moving work first", then "Yes, finish it". The work plays where it already sits; no new section.
+- **Video windows** (skills 02 and 03): a silent loop plays while the window is on screen; a click still opens the
+  film with sound. `data-loop` on the poster names the clip. Founder Intro uses `media/founder-intro-loop.mp4` (11s).
+- **Joe Schaeffer streams from YouTube for now** (`data-loop="yt"`, from 0:30), because the original wasn't found. It
+  takes about 5s to start. To replace it: cut a 10s silent clip of the picture without its black bars, save it as
+  `media/joe-schaeffer-loop.mp4`, and point `data-loop` at it. The `yt` branch can then go.
+- **Map:** two wall screens on the AI floor play the suitcase and bike spec ads (`media/map-ai-screens.mp4`, both
+  side by side in one file, so the browser decodes one video). The studio lot's LED wall fades between stills of Joe
+  Schaeffer, Love Hay, the Symphony film and Easy Automation, from `img.youtube.com`. The AI Work label sits a little
+  lower so it doesn't cover the screens.
+- **Off for:** reduced motion and data saver (video windows). With reduced motion the map's screens hold still.
+- **Speed:** measured against the previous map in the same browser, no slower. Each still is uploaded once; drawing the
+  wall on a canvas cost about 10%.
+
 ## Still open
 | What | Notes |
 |---|---|
 | Make the repo private | Free GitHub Pages needs a public repo. Plan: host on Cloudflare Pages (free, builds from a private repo), point the domain there, make the repo private, and keep a tiny public `Trung-Truong-Portfolio` stub that forwards the old github.io link. Ethan: "leave it atm". |
+| Joe Schaeffer clip | The film, or a 10s cut, so his window stops streaming from YouTube. See "Moving work". |
 | "ETC building" | Ethan asked for "the Ba Son buildings, or the newest ETC building" across the river. Ba Son twin towers are built; we don't know which ETC building he means. |
 | Founder Intro label | Site says "Infinite Leverage · Founder Intro"; YouTube title is "EO Melboure Intro" (AI Officer Institute). Name the client, or just say Edge8? |
 | "For" column in `projects.md` | Which company each pre-AI project was for (4Front, Arrowhead, freelance). Not shown on the site. |
