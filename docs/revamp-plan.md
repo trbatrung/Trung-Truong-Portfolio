@@ -143,7 +143,7 @@ Ethan: "add a 4th area" for the PM, audit and team work, and "move the IP to mid
 - **Not changed yet:** the H1 line and the proof strip. `img/map-still.jpg` (the no-WebGL fallback) still
   shows the old layout.
 
-## Moving work (2026-12-23, local, not live yet)
+## Moving work (2026-12-23, live since 2026-12-27)
 Ethan: "mock up the moving work first", then "Yes, finish it". The work plays where it already sits; no new section.
 - **Video windows** (skills 02 and 03): a silent loop plays while the window is on screen; a click still opens the
   film with sound. `data-loop` on the poster names the clip. Founder Intro uses `media/founder-intro-loop.mp4` (11s).
@@ -210,7 +210,7 @@ Ethan: "mock up the moving work first", then "Yes, finish it". The work plays wh
 - Thumbnails come from `img.youtube.com`. A video with no maxres thumbnail needs `hq: true` in
   `WORK` (Cats TNR does).
 
-## Faster first screen (2026-12-27, branch `claude/fast-load`, not merged)
+## Faster first screen (live since 2026-12-27; the version before it is commit `8b60629`)
 Built on top of the Dec 23 edit. Replaces what is said above about jsDelivr, `img/map-still.jpg` and the loading label.
 - **A still of the map is in the page from the first paint** (`img/map/`, plus a tiny blurred copy inside `index.html`). A small
   script beside it picks the one nearest to the window's camera distance and lines it up; the live map fades in over it. That
