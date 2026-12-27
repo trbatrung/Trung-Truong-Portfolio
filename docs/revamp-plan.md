@@ -209,3 +209,18 @@ Ethan: "mock up the moving work first", then "Yes, finish it". The work plays wh
 - **The GitHub repo is public.** Everything in `docs/` is readable by anyone. PDFs stay gitignored.
 - Thumbnails come from `img.youtube.com`. A video with no maxres thumbnail needs `hq: true` in
   `WORK` (Cats TNR does).
+
+## Faster first screen (2026-12-27, branch `claude/fast-load`, not merged)
+Built on top of the Dec 23 edit. Replaces what is said above about jsDelivr, `img/map-still.jpg` and the loading label.
+- **A still of the map is in the page from the first paint** (`img/map/`, plus a tiny blurred copy inside `index.html`). A small
+  script beside it picks the one nearest to the window's camera distance and lines it up; the live map fades in over it. That
+  script repeats the camera math in `studio/index.html` (`freeRect`, `frameCamera`): change one, change both.
+- **Order:** text and buttons, the still, then the map's labels and cards (`studio:ui`), then the 3D (`studio:drawn`).
+- **No build-in animation in the hero** (the still already shows the finished city) and no fade-in on the headline.
+- **three.js is bundled** in `studio/lib/` and the fonts are in `fonts/`, so the first screen needs no other server.
+- **In the map:** still pieces are joined into a few meshes, shaders compile without freezing the page, and ambient occlusion
+  joins after the first frame (it is skipped where one frame with it takes over 120 ms).
+- **No graphics card:** the still stays as the map, with labels, cards and clicks, but no turning or zooming.
+- **To rebuild**, in `_build/`: `npm install`, then `npm run stills` after any visible change to the map, `npm run lib` if it
+  starts using another part of three.js, `python3 fonts.py` if the fonts change (then copy `fonts/fonts.css` into the page's
+  `<style>`, with `fonts/` in front of each file name).

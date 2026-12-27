@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pipeline Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- the same font request as the site's page, so in the site's hero the browser reuses those files instead of fetching Space Grotesk twice -->
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- the site's own font files, so in its hero the browser reuses them. media: print, then all, so the map doesn't wait for them -->
+<link href="../fonts/fonts.css" rel="stylesheet" id="fonts" media="print" onload="this.media='all'">
 <style>
   :root { --bg: #f1ede6; --ink: #1a1a1a; --dim: rgba(26,26,26,.56); --line: rgba(26,26,26,.08); }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
@@ -22,6 +20,9 @@
   /* the site's hero keeps the map quiet: its own stats row and the hub's tag would repeat the page */
   html.embed .kpis, html.embed .pill.hub { display: none; }
   #frame canvas { display: block; }
+  /* in the hero the page shows a still of this map at once; the live one fades in over it when its first frame is ready */
+  html.embed.clear canvas { opacity: 0; transition: opacity .6s; }
+  html.embed.clear.drawn canvas { opacity: 1; }
   #ui { position: absolute; inset: 0; pointer-events: none; }
   .hit { pointer-events: auto; cursor: pointer; }
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
@@ -177,32 +178,22 @@
       if (e.origin !== location.origin || !e.data || e.data.type !== 'site:hold') return;
       window.__held = !!e.data.held; dispatchEvent(new Event('hold'));
     });
-    // no WebGL at all: tell the site at once, so it shows a still instead of a loading label
-    const c3 = document.createElement('canvas');
-    if (q.get('embed') === '1' && parent !== window && !(c3.getContext('webgl2') || c3.getContext('webgl'))) parent.postMessage({ type: 'studio:failed' }, location.origin); }
+    // no graphics card to draw with (or its driver is off, and the processor would do it, at a frame every second or so after
+    // half a minute of preparing): the site's still stays as the map, with the labels, the cards and the clicks on top
+    const c3 = document.createElement('canvas').getContext('webgl2'), who = c3 && c3.getExtension('WEBGL_debug_renderer_info');
+    window.__still = !c3 || /swiftshader|llvmpipe|softpipe|basic render/i.test(who ? c3.getParameter(who.UNMASKED_RENDERER_WEBGL) : '');
+    c3?.getExtension('WEBGL_lose_context')?.loseContext(); }
 </script>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-} }
-</script>
-<script>
-  // start the downloads now instead of one after another (after the import map, so 'three' resolves);
-  // the ambient-occlusion files only where they're used, not on phones
-  { const q = new URLSearchParams(location.search);
-    const files = ['build/three.module.min.js', 'examples/jsm/geometries/RoundedBoxGeometry.js'];
-    if (q.get('quality') !== 'low') files.push(...['postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/GTAOPass.js', 'postprocessing/OutputPass.js',
-      'postprocessing/Pass.js', 'postprocessing/ShaderPass.js', 'postprocessing/MaskPass.js', 'shaders/CopyShader.js', 'shaders/GTAOShader.js',
-      'shaders/PoissonDenoiseShader.js', 'shaders/OutputShader.js', 'math/SimplexNoise.js'].map(f => 'examples/jsm/' + f));   // the ones they import too, so nothing waits for a second round
-    for (const f of files) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = 'https://cdn.jsdelivr.net/npm/three@0.169.0/' + f; document.head.appendChild(l); } }
-</script>
+<!-- three.js r169 with only the parts the map uses, in one file (the ambient-occlusion passes in a second one that phones skip).
+     Built by _build/lib.mjs -->
+<link rel="modulepreload" href="lib/three-r169.js">
+<script>if (new URLSearchParams(location.search).get('quality') !== 'low') document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: 'lib/postfx-r169.js' }));</script>
 </head>
 <body>
 <div id="frame"><canvas id="c"></canvas><div id="ui"></div></div>
 <script type="module" onerror="if (parent !== window) parent.postMessage({ type: 'studio:failed' }, location.origin)">
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import * as THREE from './lib/three-r169.js';
+const { RoundedBoxGeometry } = THREE;
 
 // Everything on this page is a fact from docs/profile.md and the live site. No invented metrics.
 const CONFIG = {
@@ -278,7 +269,7 @@ const EXPORT = Q.get('export') === '1', EMBED = Q.get('embed') === '1', CLEAR = 
 if (CLEAR) document.documentElement.classList.add('clear');
 if (EMBED) document.documentElement.classList.add('embed');
 if (Q.get('quality') === 'low') CONFIG.quality = 'low';
-if (Q.get('intro') === '0') CONFIG.intro = false;
+if (Q.get('intro') === '0' || (EMBED && Q.get('intro') !== '1')) CONFIG.intro = false;   // the hero's still already shows the whole map, so there it doesn't build itself up
 if (AREAS[Q.get('area')]) CONFIG.selected = Q.get('area');
 if (!EMBED && Q.has('w') && Q.has('h')) CONFIG.size = [Math.round(+Q.get('w')), Math.round(+Q.get('h'))];
 const D = CONFIG.beat, LOOP = CONFIG.duration, FPS = CONFIG.fps, INTRO = CONFIG.intro ? CONFIG.introDuration : 0, HIGH = CONFIG.quality !== 'low';
@@ -305,17 +296,398 @@ const rng = mulberry32(CONFIG.seed);                                     // layo
 const rr = (a, b) => a + (b - a) * rng();
 const pick = arr => arr[Math.floor(rng() * arr.length)];
 
-// ---------- renderer, camera, light, passes
+// ================= first: the labels, the cards and the camera =================
+// The page behind this one already shows a still of the finished map. So what a visitor can read and press comes
+// first, and the 3D, the slow part, is built after that has painted.
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: CLEAR, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+const camera = new THREE.PerspectiveCamera(24, 1, 30, 900);
+const selRings = {};
+let paused = false, lastT = 0, built = false;                              // built: the 3D is up and can draw
+const tell = (type, more) => { if (EMBED && parent !== window) parent.postMessage({ type, ...more }, location.origin); };
+let redrawing = 0;
+const redraw = () => { if (built && !redrawing) redrawing = requestAnimationFrame(() => { redrawing = 0; draw(lastT); show(); }); };   // paused, the map draws only when something changed
+const show = () => { document.documentElement.classList.add('drawn'); tell('studio:drawn'); };
+const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });   // lets the page paint, scroll and answer clicks between two steps of the build
+const GROUPS = {
+  base:       { start: 0.00, spread: 0.50, cx: -1.7,  cz: -5.75, norm: 38 },
+  hub:        { start: 0.15, spread: 0.10, cx: 0,     cz: 0,     norm: 3 },
+  research:   { start: 0.60, spread: 0.22, cx: -18.9, cz: 0,     norm: 13 },
+  ai:         { start: 0.85, spread: 0.22, cx: 0,     cz: -19.4, norm: 13 },
+  production: { start: 1.10, spread: 0.30, cx: 18.9,  cz: -5.8,  norm: 18 },
+  ops:        { start: 1.25, spread: 0.20, cx: -6.5,  cz: 20.9,  norm: 7 },
+};
+const EXIT = { x: 12, w: 2.8 };
+
+// ================= overlay =================
+const ui = document.getElementById('ui');
+const COMPACT = EMBED || W < 1280 || W / H < 1.3;
+ui.classList.add(COMPACT ? 'compact' : 'full');
+const ICON = {
+  research: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+  ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
+  production: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 9l3-5 4 1-3 5M10 5l4 1-3 4M14 6l4 1-2 3"/></svg>',
+  ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V2.5h6V4M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3M15 10.5h1.5M15 16.5h1.5"/></svg>',
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let selected = CONFIG.selected, hot = null;   // hot: the area under the pointer, or the one the map is pointing at
+const el = (cls, html, parent = ui, tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; parent.appendChild(e); return e; };
+const refs = { tabs: {}, kpis: {}, pills: {} };
+if (!COMPACT) {
+  const tb = el('panel topbar', `<div class="brand"><span class="mark">${ORDER.map(k => `<i style="background:${AREAS[k].color}"></i>`).join('')}</span><b>${esc(CONFIG.brand)}</b><span class="tag up">${esc(CONFIG.tagline)}</span></div>
+    <div class="tabs"></div><div class="tbr"><span class="chip up"><span class="dot" style="background:${ACC}"></span>${esc(CONFIG.hub)}</span><span class="clock"></span></div>`);
+  ORDER.forEach(k => { const b = el('tab hit', `<span class="dot" style="background:${AREAS[k].color}"></span>${esc(AREAS[k].name)}`, tb.querySelector('.tabs'), 'span'); b.onclick = () => select(k); refs.tabs[k] = b; });
+  refs.clock = tb.querySelector('.clock');
+}
+const kp = el('kpis', '');
+ORDER.forEach(k => {
+  const a = AREAS[k];
+  const html = COMPACT
+    ? `<span class="dot" style="background:${a.color}"></span><span class="v">${esc(a.kpi.v)}</span><span class="l up">${esc(W < 520 ? a.kpi.short : a.kpi.l)}</span>`
+    : `<div class="row"><span class="badge" style="background:${a.color}">${ICON[k]}</span><span class="nm">${esc(a.name)}</span></div><div class="v">${esc(a.kpi.v)}</div><div class="l up">${esc(a.kpi.l)}</div><div class="s">${esc(a.kpi.s)}</div>`;
+  const c = el('panel kpi hit', html, kp); c.style.setProperty('--c', a.color); c.onclick = () => select(k); refs.kpis[k] = c;
+});
+const SIDE = !COMPACT || W > 760;
+if (SIDE && !COMPACT) refs.side = el('panel side', '');
+if (SIDE && COMPACT) {
+  refs.side = el('stack', ''); refs.side.tabIndex = 0;
+  refs.side.setAttribute('aria-label', 'Areas: scroll, drag or use the arrow keys to flip');
+  refs.cards = ORDER.map((k, i) => {
+    const a = AREAS[k];
+    const c = el('card', `<div class="hd"><span class="dot" style="background:${a.color};width:1.1rem;height:1.1rem"></span><b>${esc(a.name)}</b><span class="n">${i + 1} / ${ORDER.length}</span></div>
+      <div class="place up">${esc(a.place)}</div>
+      <div class="kv"><span class="v">${esc(a.kpi.v)}</span><span class="l up">${esc(a.kpi.l)}</span></div>
+      <div class="list">${a.list.slice(0, 3).map(([n, t]) => `<div class="li">${n ? `<span class="k">${esc(n)}</span>` : ''}<span class="t">${esc(t)}</span></div>`).join('')}</div>
+      <button type="button" class="open up">Open its work →</button>`, refs.side);
+    c.dataset.area = k;
+    c.querySelector('.open').addEventListener('click', e => { e.stopPropagation(); select(k, true); });
+    return c;
+  });
+  // flipping only changes the selection; "Open its work" (or a click on the map) opens the work
+  const flip = dir => select(ORDER[(ORDER.indexOf(selected) + dir + ORDER.length) % ORDER.length], false);
+  let acc = 0, last = 0;
+  refs.side.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now - last > 450) acc = 0;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 40 && now - last > 450) { flip(Math.sign(acc)); acc = 0; last = now; }
+  }, { passive: false });
+  let sy = null, dragged = false;
+  refs.side.addEventListener('pointerdown', e => { sy = e.clientY; dragged = false; });
+  refs.side.addEventListener('pointermove', e => { if (sy !== null && !dragged && Math.abs(e.clientY - sy) > 24) { dragged = true; flip(e.clientY < sy ? 1 : -1); } });
+  refs.side.addEventListener('pointerup', e => { const c = e.target.closest('.card'); if (!dragged && c && c.dataset.area !== selected) select(c.dataset.area, false); sy = null; });
+  refs.side.addEventListener('pointerleave', () => { sy = null; });
+  refs.side.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); flip(e.key === 'ArrowDown' ? 1 : -1); } });
+}
+if (!COMPACT) refs.flow = el('panel flow', '');
+ORDER.forEach(k => { const a = AREAS[k];
+  const p = el('pill hit', `<span class="dot" style="background:${a.color}"></span>${esc(a.name)}${COMPACT ? '' : `<em>· ${esc(a.kpi.v)} ${esc(a.kpi.short)}</em>`}<span class="go">↗</span>`);
+  p.style.setProperty('--d', `${ORDER.indexOf(k) * 0.8}s`);
+  p.style.setProperty('--c', a.color); p.onclick = () => select(k); refs.pills[k] = p; });
+refs.hubPill = el('pill hub', `<span class="dot" style="background:${ACC}"></span>${esc(CONFIG.hub)}`);
+
+function renderSide() {
+  const a = AREAS[selected];
+  if (refs.cards) refs.cards.forEach((c, i) => {                                // the front card, then the next two peeking below
+    const d = (i - ORDER.indexOf(selected) + ORDER.length) % ORDER.length;
+    c.classList.toggle('front', d === 0);
+    c.style.transform = `translateY(${(d * 1.2).toFixed(2)}rem) scale(${(1 - d * 0.06).toFixed(2)})`;
+    c.style.zIndex = String(ORDER.length - d);
+    c.style.opacity = String(1 - d * 0.22);
+  });
+  if (refs.side && !COMPACT) {
+    const items = COMPACT ? a.list.slice(0, 4) : a.list;
+    let h = `<div><div class="sh"><span class="dot" style="background:${a.color};width:1.2rem;height:1.2rem"></span><b>${esc(a.name)}</b></div><div class="place up">${esc(a.place)}</div></div>
+      <div class="chips"><span class="chip up"><span class="dot" style="background:${a.color}"></span>${esc(a.role)}</span></div>`;
+    if (!COMPACT) h += `<div class="tiles">${a.tiles.map(([v, l]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="l up">${esc(l)}</div></div>`).join('')}</div>`;
+    h += `<div><div class="sec up">${esc(a.listTitle)}</div><div class="list">${items.map(([n, t, s]) => `<div class="li">${n ? `<span class="k">${esc(n)}</span>` : ''}<span class="t">${esc(t)}${s && !COMPACT ? `<small>${esc(s)}</small>` : ''}</span></div>`).join('')}</div></div>`;
+    if (!COMPACT && a.agents) h += `<div><div class="sec up">Tools</div><div class="chips">${a.agents.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div></div>`;
+    if (!COMPACT && a.list2) h += `<div><div class="sec up">${esc(a.list2Title)}</div><div class="list">${a.list2.slice(0, 3).map(([t, r]) => `<div class="li"><span class="t">${esc(t)}</span><span class="r">${esc(r)}</span></div>`).join('')}</div></div>`;
+    refs.side.innerHTML = h;
+  }
+  if (refs.flow) refs.flow.innerHTML = `<div class="main"><div class="hd"><span class="dot" style="background:${a.color}"></span>Workflow · ${esc(a.name)}</div>
+      <div class="steps"><div class="track"><div class="fill" style="background:${a.color}"></div></div>${a.flow.map(s => `<div class="step"><i></i><span>${esc(s)}</span></div>`).join('')}</div></div>
+    <div class="item"><span class="up">Current item</span><b>${esc(a.item[0])}</b><span>${esc(a.item[1])}</span></div>`;
+  ORDER.forEach(k => { refs.kpis[k].classList.toggle('on', k === selected); refs.pills[k].classList.toggle('on', k === selected); refs.tabs[k]?.classList.toggle('on', k === selected); if (selRings[k]) selRings[k].material.opacity = k === selected || k === hot ? 0.9 : 0.45; });
+}
+function select(k, open = true) {
+  if (!AREAS[k]) return;
+  selected = k; renderSide();
+  if (open) document.documentElement.classList.add('seen');                // the hint and the pulse have done their job
+  if (open && EMBED && parent !== window) parent.postMessage({ type: 'studio:area', area: k }, '*');
+  if (EXPORT || paused) draw(lastT);
+}
+const ANCHOR = { research: new THREE.Vector3(-18.9, 3.6, 0), ai: new THREE.Vector3(-4.6, 0.5, -16.9), production: new THREE.Vector3(19.0, 4.6, -6.0), ops: new THREE.Vector3(-6.5, 5.0, 19.6) };
+const HUB_ANCHOR = new THREE.Vector3(0, 3.2, 0);
+const _v = new THREE.Vector3();
+const place = (elm, v) => { _v.copy(v).project(camera); elm.style.transform = `translate(${((_v.x + 1) / 2 * W).toFixed(1)}px, ${((1 - _v.y) / 2 * H).toFixed(1)}px) translate(-50%, -100%)`; };
+const clockFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+function drawOverlay(T, t) {
+  const fade = v => INTRO ? clamp(v) : 1;
+  ORDER.forEach(k => { place(refs.pills[k], ANCHOR[k]); refs.pills[k].style.opacity = fade((T - GROUPS[k].start - 0.25) / 0.3); });
+  place(refs.hubPill, HUB_ANCHOR); refs.hubPill.style.opacity = fade((T - 0.4) / 0.3);
+  for (const k of ORDER) refs.kpis[k].style.opacity = fade((T - 0.2) / 0.4);
+  if (refs.side) refs.side.style.opacity = fade((T - 0.5) / 0.4);
+  const step = Math.floor(t / 2) % 5, within = fract(t / 2), a = AREAS[selected];      // one workflow step every 2s: five per loop
+  if (refs.flow) {
+    refs.flow.style.opacity = fade((T - 0.6) / 0.4);
+    refs.flow.querySelectorAll('.step').forEach((s, i) => { s.classList.toggle('now', i === step); s.classList.toggle('done', i < step); s.querySelector('i').style.background = i < step ? a.color : i === step ? '#fff' : '#fff'; s.querySelector('i').style.borderColor = i <= step ? a.color : ''; });
+    refs.flow.querySelector('.fill').style.width = `${((step + within) / 4.5) * 100}%`;
+  }
+  if (refs.clock) refs.clock.textContent = EXPORT ? '' : `HCMC ${clockFmt.format(new Date())} ICT`;   // live only; hidden in exports
+}
+
+// ================= camera: framed once, held still (?camera=swing brings the old sway back) =================
+const TGT = new THREE.Vector3(-0.6, 1.0, -4.0), BASE_YAW = 28 * Math.PI / 180, PITCH = 36 * Math.PI / 180, SWAY = 12 * Math.PI / 180;
+const SWING = Q.get('camera') === 'swing' && !EMBED;
+let DIST = 160;
+function placeCamera(yaw, dist) {
+  camera.position.set(TGT.x + dist * Math.cos(PITCH) * Math.sin(yaw), TGT.y + dist * Math.sin(PITCH), TGT.z + dist * Math.cos(PITCH) * Math.cos(yaw));
+  camera.lookAt(TGT); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+}
+function freeRect() {
+  const r = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  if (!COMPACT) return { x0: 2.4 * r, x1: W - 46 * r, y0: 8 * r, y1: H - 2 * r };
+  const m = under() ? SITE_M : r;                                           // the side margin: the site's own in its hero
+  const top = (under() ? window.__inset.top + 4 : 0) + kp.offsetTop + kp.offsetHeight + 0.4 * r, right = refs.side ? W - m - refs.side.offsetWidth - 2 * r : W - m;
+  // the block centers in the space between the left margin and the cards, so the space on its left matches the space on its right
+  return { x0: m, x1: right, y0: top, y1: H - 0.6 * r };
+}
+function frameCamera() {
+  camera.aspect = W / H;
+  const free = freeRect();
+  const pts = [];                                                            // the ground of the block and its river
+  for (const x of [-29, 25.6]) for (const z of [-31, 25]) for (const y of [-3.2, 1.5]) pts.push(new THREE.Vector3(x, y, z));
+  pts.push(new THREE.Vector3(-17.5, 7.0, 20.2), new THREE.Vector3(-6.5, 4.6, 19.8), new THREE.Vector3(4.0, 3.6, 20.6));
+  // and the skyline, so a wide, short screen doesn't cut the towers off: Landmark 81, Bitexco, the bridge pylon,
+  // the Ba Son towers, 42 Nguyen Hue
+  pts.push(new THREE.Vector3(13.5, 19.2, -33.6), new THREE.Vector3(-19.6, 14.8, -19.7), new THREE.Vector3(-6.4, 12.8, -31.6),
+    new THREE.Vector3(0.35, 12.4, -33.9), new THREE.Vector3(-26.75, 10.4, -17.6));
+  camera.clearViewOffset();
+  const bounds = dist => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; placeCamera(BASE_YAW, dist);
+    for (const p of pts) { _v.copy(p).project(camera); const px = (_v.x + 1) / 2 * W, py = (1 - _v.y) / 2 * H; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+    return { x0, x1, y0, y1 }; };
+  const fill = COMPACT ? 1.0 : 0.98;
+  for (let i = 0; i < 6; i++) { const b = bounds(DIST), r = Math.max((b.x1 - b.x0) / (free.x1 - free.x0), (b.y1 - b.y0) / (free.y1 - free.y0)); DIST *= r / fill; }
+  const b = bounds(DIST);
+  _v.copy(TGT).project(camera);                                              // the scene's centre, before any offset
+  view.cx = (_v.x + 1) / 2 * W; view.cy = (1 - _v.y) / 2 * H;
+  const cx = (free.x0 + free.x1) / 2;
+  view.bx = (b.x0 + b.x1) / 2 - cx; view.by = (b.y0 + b.y1) / 2 - (free.y0 + free.y1) / 2;
+  view.tz = 1; view.tx = view.bx; view.ty = view.by;
+  applyView(true);
+  if (EMBED && parent !== window) {   // where the exit street leaves the block, so the site's route carries on from there
+    _v.set(EXIT.x, -3.22, 23.5).project(camera);
+    parent.postMessage({ type: 'studio:corner', x: (_v.x + 1) / 2 * W, y: (1 - _v.y) / 2 * H }, location.origin);
+  }
+}
+// under the site's headline (?top=): the iframe fills the hero, and the map is framed in the space below the headline
+const under = () => EMBED && window.__inset.top > 0;
+function applyInset() {
+  const r = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  document.documentElement.classList.toggle('under', under());
+  document.documentElement.style.setProperty('--stack-top', window.__inset.top + 32 + 'px');   // clear of the glass's bottom edge
+  document.documentElement.style.setProperty('--m', SITE_M + 'px');
+}
+const SITE_M = 48;                                                          // the site's side margin on wide screens (its headline and nav)
+function poseCamera(T, t) {
+  const ph = SWING ? TAU * t / D : 0;
+  view.r = paused || Math.abs(view.tr - view.r) < 1e-3 ? view.tr : view.r + (view.tr - view.r) * 0.22;   // the visitor's turn
+  placeCamera(BASE_YAW + view.r + (SWING ? SWAY * Math.sin(ph) : 0), DIST * (SWING ? 1 - 0.08 * (0.5 - 0.5 * Math.cos(ph)) : 1));
+  applyView(false);
+}
+
+// ================= zoom and pan (the site's hero) =================
+// Desktop: + / − / Reset, ⌘ or Ctrl + scroll (a trackpad pinch sends the same), and drag to move once zoomed in.
+// Touch screens: pinch to zoom and move with two fingers, so one finger always scrolls the page; a Reset pill
+// appears once zoomed. Zoom is a crop of a larger render (setViewOffset), so labels and picking follow it.
+const NO3D = EMBED && !EXPORT && parent !== window && window.__still;       // no 3D on this computer: the site's still is the map
+const ZOOM_ON = EMBED && !EXPORT && !NO3D, ZMAX = 3.5, TOUCH = matchMedia('(pointer: coarse)').matches;
+const view = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0, bx: 0, by: 0, cx: 0, cy: 0, r: 0, tr: 0 };   // current, target, resting offset, centre, turn
+let quietUntil = 0;                                                         // no area click right after a drag or a pinch
+function applyView(snap) {
+  if (snap || Math.abs(view.tz - view.z) + Math.abs(view.tx - view.x) + Math.abs(view.ty - view.y) < 0.05) { view.z = view.tz; view.x = view.tx; view.y = view.ty; }
+  else { view.z += (view.tz - view.z) * 0.28; view.x += (view.tx - view.x) * 0.28; view.y += (view.ty - view.y) * 0.28; }
+  camera.setViewOffset(W * view.z, H * view.z, view.x, view.y, W, H);
+}
+function clampView() {                                                      // keep the scene's centre on screen
+  view.tz = clamp(view.tz, 1, ZMAX);
+  if (view.tz <= 1.001) { view.tz = 1; view.tx = view.bx; view.ty = view.by; return; }
+  view.tx = clamp(view.tx, view.cx * view.tz - 0.92 * W, view.cx * view.tz - 0.08 * W);
+  view.ty = clamp(view.ty, view.cy * view.tz - 0.92 * H, view.cy * view.tz - 0.08 * H);
+}
+const turned = () => { const a = ((view.tr % TAU) + TAU) % TAU; return a > 1e-3 && a < TAU - 1e-3; };
+function viewChanged(snap) {
+  const zoomed = view.tz > 1.001 || turned();
+  document.documentElement.classList.toggle('zoomed', zoomed);
+  const zIn = view.tz > 1.001;
+  if (document.documentElement.classList.contains('zoomed-in') !== zIn && EMBED && parent !== window)
+    parent.postMessage({ type: 'studio:zoom', zoomed: zIn }, location.origin);   // the site frosts its headline while zoomed in
+  if (refs.hint && document.documentElement.classList.contains('zoomed-in') !== zIn) refs.hint.innerHTML = refs.hintText(zIn);
+  document.documentElement.classList.toggle('zoomed-in', zIn);
+  if (refs.zoomReset) refs.zoomReset.hidden = !zoomed;
+  if (refs.zoomIn) { refs.zoomIn.disabled = view.tz >= ZMAX - 1e-3; refs.zoomOut.disabled = view.tz <= 1.001; }
+  if (zoomed && refs.zoomHint) refs.zoomHint.hidden = true;
+  if (snap || paused) { applyView(true); if (paused) redraw(); }
+  armHome();
+}
+// the map always finds its way back to the default view: 15s after the last touch on a phone, a moment after
+// the mouse leaves on desktop (not while it hovers), and at once when the map scrolls out of sight
+let homeTimer = 0, hovering = false;
+const isHome = () => view.tz <= 1.001 && !turned();
+function goHome(snap) {
+  if (isHome()) return;
+  view.tz = 1; view.tr = Math.round(view.tr / TAU) * TAU; clampView(); viewChanged(snap);
+}
+function armHome(ms) {
+  clearTimeout(homeTimer);
+  if (!ZOOM_ON || isHome()) return;
+  homeTimer = setTimeout(() => (document.documentElement.classList.contains('panning') ? armHome(1500) : goHome(false)),
+    ms ?? (TOUCH ? 15000 : hovering ? 15000 : 2500));
+}
+function zoomAt(sx, sy, factor, snap) {                                     // the point under (sx, sy) stays put
+  const px = (sx + view.tx) / view.tz, py = (sy + view.ty) / view.tz;
+  view.tz = clamp(view.tz * factor, 1, ZMAX);
+  view.tx = px * view.tz - sx; view.ty = py * view.tz - sy;
+  clampView(); viewChanged(snap);
+}
+function panBy(dx, dy) { if (view.tz <= 1.001) return; view.tx -= dx; view.ty -= dy; clampView(); viewChanged(true); }
+
+const frame = document.getElementById('frame');
+function layout() {
+  const mapH = H - (under() ? window.__inset.top + 4 : 0);                // under the headline, the map's own space sizes the cards and labels
+  const rem = COMPACT ? clamp(Math.min(W / 88, mapH / 50), 7, EMBED ? 11 : 20) : W / 192;
+  document.documentElement.style.fontSize = rem + 'px';
+  frame.style.width = W + 'px'; frame.style.height = H + 'px';
+  const s = EMBED ? 1 : Math.min(innerWidth / W, innerHeight / H);
+  frame.style.transform = EMBED ? 'none' : `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`;
+  if (EMBED) applyInset();
+}
+layout();
+renderSide();
+if (ZOOM_ON) {
+  const zc = el('zoom', '');
+  const turn = dir => { view.tr += dir * Math.PI / 4; viewChanged(false); };
+  const tl = el('', '↺', zc, 'button'), tr = el('', '↻', zc, 'button');
+  tl.title = 'Turn the map left'; tr.title = 'Turn the map right';
+  tl.setAttribute('aria-label', 'Turn the map left'); tr.setAttribute('aria-label', 'Turn the map right');
+  tl.onclick = () => turn(-1); tr.onclick = () => turn(1);
+  if (TOUCH) {
+    refs.zoomReset = el('txt', 'Reset', zc, 'button');
+  } else {
+    refs.zoomOut = el('', '−', zc, 'button'); refs.zoomIn = el('', '+', zc, 'button');
+    refs.zoomIn.title = 'Zoom in (or ⌘ / Ctrl + scroll)'; refs.zoomOut.title = 'Zoom out';
+    refs.zoomIn.setAttribute('aria-label', 'Zoom in'); refs.zoomOut.setAttribute('aria-label', 'Zoom out');
+    refs.zoomIn.onclick = () => zoomAt(W / 2, H / 2, 1.6); refs.zoomOut.onclick = () => zoomAt(W / 2, H / 2, 1 / 1.6);
+    refs.zoomOut.disabled = true;
+    refs.zoomReset = el('txt', 'Reset', zc, 'button');
+  }
+  refs.zoomReset.title = 'Show the whole map';
+  // the how-to, until the first touch; zoomed in, how to turn and move
+  const hintText = zoomedIn => `<i></i>${zoomedIn ? (TOUCH ? 'Swipe sideways to turn · up or down to move' : 'Drag sideways to turn · up or down to move')
+    : (TOUCH ? 'Tap a place · swipe to turn · pinch to zoom' : 'Click a place · drag to turn · pinch or + to zoom')}`;
+  refs.hint = el('tap-hint', hintText(false));
+  refs.hintText = hintText;
+  refs.zoomReset.hidden = true;                                             // only once zoomed in
+  refs.zoomReset.onclick = () => { view.tz = 1; view.tr = Math.round(view.tr / TAU) * TAU; clampView(); viewChanged(false); };   // straighten by the short way
+  document.documentElement.addEventListener('mouseenter', () => { hovering = true; armHome(); });
+  document.documentElement.addEventListener('mouseleave', () => { hovering = false; armHome(); });
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) goHome(true); }).observe(document.getElementById('frame'));
+  // ⌘ / Ctrl + scroll and a Chrome or Firefox trackpad pinch zoom toward the pointer; a plain scroll keeps scrolling the page
+  canvas.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-clamp(e.deltaY, -60, 60) * 0.012), true); }, { passive: false });
+  if (!TOUCH) {   // Safari's trackpad pinch arrives as gesture events
+    let gs = 1;
+    canvas.addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; });
+    canvas.addEventListener('gesturechange', e => { e.preventDefault(); zoomAt(W / 2, H / 2, e.scale / gs, true); gs = e.scale; });
+  }
+  // drag: at rest it turns the map, zoomed in it moves it. On touch at rest a sideways swipe turns it and a
+  // vertical swipe is left to the page (touch-action: pan-y); zoomed in, one finger moves the map in any
+  // direction (touch-action: none). Two fingers pinch, move and twist.
+  let drag = null, pinch = null;
+  const turnish = (dx, dy) => Math.abs(dx) >= Math.abs(dy) * 0.7;              // a swipe up to ~55° off horizontal still turns the map
+  // on a phone, once a one-finger swipe reads as a turn (or a move, zoomed in), the page holds still; otherwise a
+  // slightly diagonal swipe starts a page scroll, Safari cancels the turn, and only two fingers seem to work
+  let touch1 = null;
+  canvas.addEventListener('touchstart', e => { touch1 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, mine: null } : null; }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    if (!touch1 || e.touches.length !== 1) return;
+    if (touch1.mine === null) {
+      const dx = e.touches[0].clientX - touch1.x, dy = e.touches[0].clientY - touch1.y;
+      if (Math.hypot(dx, dy) < 6) return;
+      touch1.mine = view.tz > 1.001 || turnish(dx, dy);
+    }
+    if (touch1.mine && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.button !== 2) return;
+    if (e.pointerType === 'touch' && drag) { drag = null; return; }              // a second finger: the pinch takes over
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: null, touch: e.pointerType === 'touch', move: e.button === 2 || e.shiftKey };
+  });
+  canvas.addEventListener('contextmenu', e => { if (view.tz > 1.001) e.preventDefault(); });   // zoomed in, a right-drag moves the map
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id || pinch) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.mode) {
+      if (Math.hypot(dx, dy) < 6) return;
+      const zoomedIn = view.tz > 1.001;
+      if (drag.touch && !zoomedIn && !turnish(dx, dy)) { drag = null; return; }   // at rest, only clearly vertical swipes scroll the page
+      // a drag that starts sideways turns the map, zoomed in or not; zoomed in, one that starts up or down (or a
+      // right- or Shift-drag) moves it, in any direction from there
+      drag.mode = zoomedIn && (drag.move || !turnish(dx, dy)) ? 'pan' : 'turn';
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      document.documentElement.classList.add('panning', 'seen');
+    }
+    if (drag.mode === 'pan') panBy(dx, dy);
+    else { view.tr -= dx * 0.006; view.r = view.tr; viewChanged(true); }
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  const endDrag = () => { if (drag && drag.mode) quietUntil = performance.now() + 250; drag = null; document.documentElement.classList.remove('panning'); };
+  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+  // two fingers pinch, move and twist
+  const two = ts => { const r = canvas.getBoundingClientRect(); return { x: (ts[0].clientX + ts[1].clientX) / 2 - r.left, y: (ts[0].clientY + ts[1].clientY) / 2 - r.top, d: Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY), a: Math.atan2(ts[1].clientY - ts[0].clientY, ts[1].clientX - ts[0].clientX) }; };
+  canvas.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); pinch = two(e.touches); } }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length !== 2 || !pinch) return;
+    e.preventDefault();
+    const m = two(e.touches);
+    const twist = ((m.a - pinch.a + Math.PI * 3) % TAU) - Math.PI;
+    if (Math.abs(twist) > 0.002) { view.tr += twist; view.r = view.tr; }
+    zoomAt(m.x, m.y, m.d / Math.max(pinch.d, 1), true); panBy(m.x - pinch.x, m.y - pinch.y);
+    pinch = m;
+  }, { passive: false });
+  canvas.addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; quietUntil = performance.now() + 400; } });
+}
+frameCamera();
+drawOverlay(INTRO, 0);
+if (NO3D) refs.hint = el('tap-hint', `<i></i>${TOUCH ? 'Tap' : 'Click'} a place`);
+// until the 3D is there, a click on the picture opens the area nearest to it
+const stage = document.getElementById('frame');                             // the canvas has no size of its own yet
+const nearest = e => {
+  if (built || (e.target !== stage && e.target !== canvas)) return;
+  const r = stage.getBoundingClientRect();
+  const [d, k] = ORDER.map(k => { _v.copy(ANCHOR[k]).setY(0).project(camera); return [Math.hypot((_v.x + 1) / 2 * r.width - e.clientX + r.left, ((1 - _v.y) / 2 * r.height - e.clientY + r.top) * 1.5), k]; }).sort((a, b) => a[0] - b[0])[0];
+  if (d < r.width * (W > 760 ? 0.11 : 0.2)) select(k);
+};
+stage.addEventListener('click', nearest);
+tell('studio:ui');                                                          // the site shows the labels and cards now, over its still
+addEventListener('inset', () => { layout(); frameCamera(); if (paused) redraw(); else if (!built) drawOverlay(INTRO, 0); });
+addEventListener('resize', () => {
+  if (!EMBED) { layout(); return; }
+  measure(); if (built) resizeGL(); layout(); frameCamera(); if (paused) redraw(); else if (built) draw(lastT); else drawOverlay(INTRO, 0);
+});
+if (NO3D) { tell('studio:ready'); await new Promise(() => {}); }               // and that's all this computer has to do
+await breathe();
+
+// ---------- renderer, light, passes
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: CLEAR, preserveDrawingBuffer: EXPORT || Q.has('still'), powerPreference: 'high-performance' });
 if (CLEAR) renderer.setClearColor(0x000000, 0);
+renderer.debug.checkShaderErrors = Q.has('debug');                        // checking makes the page wait for every shader, one at a time
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.localClippingEnabled = true;
 const RIVER_HALF = 27.1, RIVER_CLIP = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), -1.7 + RIVER_HALF), new THREE.Plane(new THREE.Vector3(1, 0, 0), 1.7 + RIVER_HALF)];   // boats vanish at the river's ends
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(24, 1, 30, 900);
 
 // late afternoon: a warm, lower sun, so each area's own light shows
 scene.add(new THREE.HemisphereLight(0xf6efe4, 0xbcae9a, 1.4));
@@ -331,7 +703,7 @@ sun.target.position.set(-1.7, 0, -5.75);
 // ambient occlusion runs on desktop only, so phones never download it: they render straight to the canvas
 let composer = null, ao = null;
 if (HIGH) {
-  const [{ EffectComposer }, { RenderPass }, { GTAOPass }, { OutputPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'GTAOPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`)));
+  const { EffectComposer, RenderPass, GTAOPass, OutputPass } = await import('./lib/postfx-r169.js');
   composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera));
   ao = new GTAOPass(scene, camera, 16, 16);
@@ -387,19 +759,28 @@ function glowMat(hex = '#ffffff', k = 0.8, own = false) {
 // ---------- real work on the map's screens: one small silent loop for the AI floor, film stills for the LED wall
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screenMat = tex => new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+// their files are a megabyte or two, so they load once the map itself is up
+const screenJobs = [], onScreens = f => screenJobs.push(f), startScreens = () => { for (const f of screenJobs.splice(0)) f(); };
+const drawnOnce = () => document.documentElement.classList.contains('drawn');
 const aiReel = (() => {   // two clips side by side in one file, so the browser decodes one video
   const v = document.createElement('video');
-  Object.assign(v, { src: '../media/map-ai-screens.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' });
-  const play = () => { if (!window.__held && !document.hidden && !STILL) v.play().catch(() => {}); else v.pause(); };
-  addEventListener('hold', play); document.addEventListener('visibilitychange', play); play();
+  Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+  const play = () => { if (!v.src) return; if (!window.__held && !document.hidden && !STILL) v.play().catch(() => {}); else v.pause(); };
+  addEventListener('hold', play); document.addEventListener('visibilitychange', play);
+  onScreens(() => { v.src = '../media/map-ai-screens.mp4'; play(); });
+  v.addEventListener('loadeddata', () => { aiMats.forEach(m => { m.map = aiTex; m.needsUpdate = true; }); if (paused && drawnOnce()) redraw(); }, { once: true });
   return v;
 })();
 const aiTex = new THREE.VideoTexture(aiReel); aiTex.colorSpace = THREE.SRGBColorSpace;
+function picture(src, done) { const t = new THREE.Texture(), im = new Image(); t.colorSpace = THREE.SRGBColorSpace; im.crossOrigin = 'anonymous'; im.onload = () => { t.image = im; t.needsUpdate = true; if (done) done(); }; im.src = src; return t; }
+let aiFirst; const aiFirstIn = new Promise(r => { aiFirst = picture('../img/map/ai-screens.jpg', r); });   // the clips' first frame, until they play
+const aiMats = [aiFirst, aiTex].map(screenMat);   // one of each to begin with, so the shaders for both are ready
 const halfPlane = (w, h, i) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (uv.getX(k) + i) / 2); return g; };   // one upload per frame feeds both screens
 function ledWall(g, w, h, y) {   // stills from the films, each drifting slowly and dissolving into the next; every still is uploaded once
-  const HOLD = 3.5, FADE = 0.7, L = new THREE.TextureLoader().setCrossOrigin('anonymous');
+  const HOLD = 3.5, FADE = 0.7;
   const shots = [['jH6LaZDXNMs', 0.46], ['pNw0LhYSSv4', 0.3], ['gom6gM6hxyU', 0.5], ['MTw-beRT1Ro', 0.36]].map(([id, cy]) => {   // cy: where the crop centers, top to bottom
-    const s = { cy, on: false }; s.tex = L.load(`https://img.youtube.com/vi/${id}/maxresdefault.jpg`, () => { s.on = true; }); s.tex.colorSpace = THREE.SRGBColorSpace; return s; });
+    const s = { cy, on: false, tex: new THREE.Texture() }; s.tex.colorSpace = THREE.SRGBColorSpace;
+    onScreens(() => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { s.tex.image = im; s.tex.needsUpdate = true; s.on = true; if (paused && drawnOnce()) redraw(); }; im.src = `https://img.youtube.com/vi/${id}/maxresdefault.jpg`; }); return s; });
   const [back, front] = [0, 1].map(k => { const m = mesh(new THREE.PlaneGeometry(w, h), screenMat(shots[k].tex), 0, y, k * 0.01, g); m.castShadow = m.visible = false; return m; });
   front.material.transparent = true;
   const show = (m, k, age) => { const { tex, cy } = shots[k], im = tex.image, rx = 1 / (1.02 + 0.025 * age), ry = rx * im.width * h / (w * im.height);
@@ -452,14 +833,6 @@ function archAt(p, w, h, c, x, y, z, t = 0.06) { box(p, w, h, t, c, x, y, z, 0.0
 function pyramid(r, h, c, x, y, z, p) { const m = mesh(new THREE.ConeGeometry(r, h, 4), c, x, y + h / 2, z, p); m.rotation.y = Math.PI / 4; return m; }
 
 // ---------- build-in: the street and hub first, then each area in pipeline order, center outward
-const GROUPS = {
-  base:       { start: 0.00, spread: 0.50, cx: -1.7,  cz: -5.75, norm: 38 },
-  hub:        { start: 0.15, spread: 0.10, cx: 0,     cz: 0,     norm: 3 },
-  research:   { start: 0.60, spread: 0.22, cx: -18.9, cz: 0,     norm: 13 },
-  ai:         { start: 0.85, spread: 0.22, cx: 0,     cz: -19.4, norm: 13 },
-  production: { start: 1.10, spread: 0.30, cx: 18.9,  cz: -5.8,  norm: 18 },
-  ops:        { start: 1.25, spread: 0.20, cx: -6.5,  cz: 20.9,  norm: 7 },
-};
 const POP = 0.35;
 const buildStart = (g, x, z) => { const G = GROUPS[g]; return G.start + G.spread * Math.min(1, Math.hypot(x - G.cx, z - G.cz) / G.norm); };
 function build(T, start) {
@@ -500,6 +873,7 @@ class Inst {
     return it;
   }
   update(T, t, tf) {
+    if (this.still && T >= INTRO) return;                                      // nothing in here moves, and it's all in place
     const S = this.S;
     this.items.forEach((it, i) => {
       Object.assign(S, it.b);
@@ -513,6 +887,7 @@ class Inst {
     });
     this.mesh.instanceMatrix.needsUpdate = true;
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    this.still = T >= INTRO && !this.items.some(it => it.anim);
   }
 }
 
@@ -584,6 +959,7 @@ function flatRR(cx, cz, A, B, R, o0, o1, h, y = 0) {
   return g;
 }
 
+await breathe();
 // ---------- shared instanced parts: people, trees, windows
 const SKINS = ['#f0cfae', '#d9a882', '#b98563', '#8d5f43'];
 const SHIRTS = ['#3a3633', '#6b645d', '#f4efe6', '#a39b91', '#4f9fe6', '#57cbbb', '#e6a15b'];
@@ -730,6 +1106,7 @@ for (const [x, z, ry] of [[3.4, 1.15, Math.PI], [-3.4, -1.15, 0], [1.15, -4.0, -
   box(g, 0.08, 0.36, 0.4, N.dark, -0.62, 0, 0, 0.02); box(g, 0.08, 0.36, 0.4, N.dark, 0.62, 0, 0, 0.02);
 }
 
+await breathe();
 // ---------- the river, its banks, boats
 const RZ0 = -30.6, RZ1 = -25.2, RZC = (RZ0 + RZ1) / 2;
 { const g = grp('base', SX, RZC);
@@ -1028,7 +1405,6 @@ cart(-0.8, 16.0, 0, 4); cart(5.8, 16.4, 0.4, 3); cart(-13.6, -9.6, -Math.PI / 2,
 // the way out: in the site's hero, a street leaves the loop's near corner between the Post Office and the Opera
 // House and runs off the front of the block, wrapping down over its rounded edges. The site's route carries on from
 // where it ends (studio:corner)
-const EXIT = { x: 12, w: 2.8 };
 if (EMBED) {
   const g = grp('base', EXIT.x, 0);
   box(g, EXIT.w, 0.21, 2.4, N.road, 0, 0, 12.1, 0.02);                      // across the loop's sidewalk
@@ -1038,6 +1414,7 @@ if (EMBED) {
   for (let z = 14.4; z < 23.4; z += 2.1) dashes.add('base', EXIT.x, 0.075, z, { ry: Math.PI / 2 });
 }
 
+await breathe();
 // ================= the hub: "One standard" =================
 const HUB = new THREE.Vector3(0, 2.0, 0);
 const hubRings = [];
@@ -1057,7 +1434,6 @@ for (const [r, y, k, tilt] of [[2.0, 1.2, 1, 0.12], [2.35, 1.85, -1, -0.09]]) {
 pool('hub', 0, 0, 3.6, '#9feadf', 0.3, 0.3);
 
 // ---------- district shells
-const selRings = {};
 const padMeshes = [];   // each area's floor: what the pointer is over, without testing every prop
 function pad(key, group, cx, cz, w, d, color) {
   const g = grp(group, cx, cz); padMeshes.push(box(g, w, PAD_Y, d, tint(color, 0.48), 0, 0, 0, 0.08));
@@ -1087,6 +1463,7 @@ const fins = new Inst(rbox(0.07, 2.2, 0.26, 0.02), mat('#fbfaf6', 0.6), 30);
 for (let i = 0; i < 26; i++) fins.add('ops', PAL.x - 3.9 + i * 0.312, 1.75 + PAD_Y, PAL.z + 1.6);
 lamp('ops', '#d9c8ff', 7, 7, PAL.x, 1.6, PAL.z + 2.6, 0); pool('ops', PAL.x, PAL.z + 2.9, 3.0, '#c9b2ff', 0.32);
 
+await breathe();
 // ================= RESEARCH: inside Ben Thanh Market (warm tungsten) =================
 {
   const G = 'research', C = AREAS.research.color, Y = '#f1dcae', WHITE = '#f6efe3', WOOD = N.wood;
@@ -1177,6 +1554,7 @@ lamp('ops', '#d9c8ff', 7, 7, PAL.x, 1.6, PAL.z + 2.6, 0); pool('ops', PAL.x, PAL
     S.rx = 0.5 * wave(t, 3, ph); S.rz = 0.4 * wave(t, 2, ph + 0.1); S.ry = TAU * t / D; } }));
 }
 
+await breathe();
 // ================= AI WORK: the glass-tower floor (cool teal) =================
 {
   const G = 'ai', C = AREAS.ai.color, GLASS = '#bcd2d2';
@@ -1250,7 +1628,7 @@ lamp('ops', '#d9c8ff', 7, 7, PAL.x, 1.6, PAL.z + 2.6, 0); pool('ops', PAL.x, PAL
   // two screens on the glass wall: the AI spec ads, playing
   for (const [x, i] of [[-4.15, 0], [4.15, 1]]) {
     const g = grp(G, x, -23.02, PAD_Y); box(g, 4.4, 2.5, 0.08, N.dark, 0, 0.8, 0, 0.03);
-    const m = mesh(halfPlane(4.24, 2.34, i), screenMat(aiTex), 0, 2.05, 0.045, g); m.castShadow = false; }
+    const m = mesh(halfPlane(4.24, 2.34, i), aiMats[i], 0, 2.05, 0.045, g); m.castShadow = false; }
   // 3. AI lesson: a board that writes itself, a presenter screen, empty seats
   { const g = grp(G, 8.6, -23.06, PAD_Y); box(g, 4.4, 1.35, 0.06, '#2f3b3a', 0, 0.45, 0, 0.03); box(g, 1.2, 0.16, 0.02, glowMat(C, 0.7), -1.45, 1.55, 0.04, 0.01); }
   const chalk = new Inst(rbox(1, 0.05, 0.012, 0.006), glowMat('#ffffff', 0.7), 8, false);
@@ -1277,6 +1655,7 @@ lamp('ops', '#d9c8ff', 7, 7, PAL.x, 1.6, PAL.z + 2.6, 0); pool('ops', PAL.x, PAL
   }
 }
 
+await breathe();
 // ================= VIDEO PRODUCTION: a riverside warehouse lot (bright white) =================
 let recMat;
 {
@@ -1422,6 +1801,7 @@ let recMat;
   lamp(G, '#fff2dc', 6, 6, 19.6, 1.8, 7.6, 0);
 }
 
+await breathe();
 // ================= traffic: motorbikes in every lane, a few cars =================
 const motoBody = new Inst(rbox(0.95, 0.3, 0.26, 0.1), mat('#ffffff', 0.5), 40), motoBase = new Inst(rbox(1.0, 0.16, 0.12, 0.05), mat('#2a2725', 0.6), 40);
 const riders = new Inst(rbox(0.3, 0.46, 0.3, 0.1), mat('#ffffff', 0.8), 40), helmets = new Inst(new THREE.SphereGeometry(0.15, 12, 10), mat('#ffffff', 0.4), 40);
@@ -1451,6 +1831,7 @@ CARS.forEach(([c, van], i) => { const g = car(c, van), at = tf => carLane.at(fra
   g.position.set(p.x, 0.06, p.z); g.rotation.y = p.h;
   piece(g, 'base', { anim: (o, t, tf) => { const p = at(tf); o.position.set(p.x, 0.06, p.z); o.rotation.y = p.h; } }); });
 
+await breathe();
 // ---------- people: long walks over the full loop (the sidewalks, round the hub, to a bench). Before each
 // crossing a walker waits at the curb for a real gap in the traffic; start times are chosen so walkers don't meet.
 const CROSS_T = 2.0;
@@ -1514,6 +1895,7 @@ walker('production side', [13.4, -7], [[13.4, 7], [13.4, -7]]);
 walker('AI side', [-6, -14.4], [[6, -14.4], [-6, -14.4]]);
 walker('near side', [-6, 14.4], [[6, 14.4], [-6, 14.4]]);
 
+await breathe();
 // ================= data arcs, packets, hover bots =================
 const ARC_END = { research: new THREE.Vector3(-17.6, 1.7, 0.6), ai: new THREE.Vector3(0, 2.9, -17.25), production: new THREE.Vector3(17.4, 1.8, -4.2), ops: new THREE.Vector3(-6.5, 4.5, 19.4) };
 const arcs = {};
@@ -1547,243 +1929,8 @@ for (const k of ORDER) BOT_SPOTS[k].forEach(([sx, sz], j) => {
   part(botBody, 0, '#ffffff'); part(botLight, 0.19, col); part(botUnder, -0.17, col);
 });
 
-// ================= overlay =================
-const ui = document.getElementById('ui');
-const COMPACT = EMBED || W < 1280 || W / H < 1.3;
-ui.classList.add(COMPACT ? 'compact' : 'full');
-const ICON = {
-  research: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
-  ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
-  production: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 9l3-5 4 1-3 5M10 5l4 1-3 4M14 6l4 1-2 3"/></svg>',
-  ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V2.5h6V4M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3M15 10.5h1.5M15 16.5h1.5"/></svg>',
-};
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let selected = CONFIG.selected, hot = null;   // hot: the area under the pointer, or the one the map is pointing at
-const el = (cls, html, parent = ui, tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; parent.appendChild(e); return e; };
-const refs = { tabs: {}, kpis: {}, pills: {} };
-if (!COMPACT) {
-  const tb = el('panel topbar', `<div class="brand"><span class="mark">${ORDER.map(k => `<i style="background:${AREAS[k].color}"></i>`).join('')}</span><b>${esc(CONFIG.brand)}</b><span class="tag up">${esc(CONFIG.tagline)}</span></div>
-    <div class="tabs"></div><div class="tbr"><span class="chip up"><span class="dot" style="background:${ACC}"></span>${esc(CONFIG.hub)}</span><span class="clock"></span></div>`);
-  ORDER.forEach(k => { const b = el('tab hit', `<span class="dot" style="background:${AREAS[k].color}"></span>${esc(AREAS[k].name)}`, tb.querySelector('.tabs'), 'span'); b.onclick = () => select(k); refs.tabs[k] = b; });
-  refs.clock = tb.querySelector('.clock');
-}
-const kp = el('kpis', '');
-ORDER.forEach(k => {
-  const a = AREAS[k];
-  const html = COMPACT
-    ? `<span class="dot" style="background:${a.color}"></span><span class="v">${esc(a.kpi.v)}</span><span class="l up">${esc(W < 520 ? a.kpi.short : a.kpi.l)}</span>`
-    : `<div class="row"><span class="badge" style="background:${a.color}">${ICON[k]}</span><span class="nm">${esc(a.name)}</span></div><div class="v">${esc(a.kpi.v)}</div><div class="l up">${esc(a.kpi.l)}</div><div class="s">${esc(a.kpi.s)}</div>`;
-  const c = el('panel kpi hit', html, kp); c.style.setProperty('--c', a.color); c.onclick = () => select(k); refs.kpis[k] = c;
-});
-const SIDE = !COMPACT || W > 760;
-if (SIDE && !COMPACT) refs.side = el('panel side', '');
-if (SIDE && COMPACT) {
-  refs.side = el('stack', ''); refs.side.tabIndex = 0;
-  refs.side.setAttribute('aria-label', 'Areas: scroll, drag or use the arrow keys to flip');
-  refs.cards = ORDER.map((k, i) => {
-    const a = AREAS[k];
-    const c = el('card', `<div class="hd"><span class="dot" style="background:${a.color};width:1.1rem;height:1.1rem"></span><b>${esc(a.name)}</b><span class="n">${i + 1} / ${ORDER.length}</span></div>
-      <div class="place up">${esc(a.place)}</div>
-      <div class="kv"><span class="v">${esc(a.kpi.v)}</span><span class="l up">${esc(a.kpi.l)}</span></div>
-      <div class="list">${a.list.slice(0, 3).map(([n, t]) => `<div class="li">${n ? `<span class="k">${esc(n)}</span>` : ''}<span class="t">${esc(t)}</span></div>`).join('')}</div>
-      <button type="button" class="open up">Open its work →</button>`, refs.side);
-    c.dataset.area = k;
-    c.querySelector('.open').addEventListener('click', e => { e.stopPropagation(); select(k, true); });
-    return c;
-  });
-  // flipping only changes the selection; "Open its work" (or a click on the map) opens the work
-  const flip = dir => select(ORDER[(ORDER.indexOf(selected) + dir + ORDER.length) % ORDER.length], false);
-  let acc = 0, last = 0;
-  refs.side.addEventListener('wheel', e => {
-    e.preventDefault();
-    const now = performance.now();
-    if (now - last > 450) acc = 0;
-    acc += e.deltaY;
-    if (Math.abs(acc) > 40 && now - last > 450) { flip(Math.sign(acc)); acc = 0; last = now; }
-  }, { passive: false });
-  let sy = null, dragged = false;
-  refs.side.addEventListener('pointerdown', e => { sy = e.clientY; dragged = false; });
-  refs.side.addEventListener('pointermove', e => { if (sy !== null && !dragged && Math.abs(e.clientY - sy) > 24) { dragged = true; flip(e.clientY < sy ? 1 : -1); } });
-  refs.side.addEventListener('pointerup', e => { const c = e.target.closest('.card'); if (!dragged && c && c.dataset.area !== selected) select(c.dataset.area, false); sy = null; });
-  refs.side.addEventListener('pointerleave', () => { sy = null; });
-  refs.side.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); flip(e.key === 'ArrowDown' ? 1 : -1); } });
-}
-if (!COMPACT) refs.flow = el('panel flow', '');
-ORDER.forEach(k => { const a = AREAS[k];
-  const p = el('pill hit', `<span class="dot" style="background:${a.color}"></span>${esc(a.name)}${COMPACT ? '' : `<em>· ${esc(a.kpi.v)} ${esc(a.kpi.short)}</em>`}<span class="go">↗</span>`);
-  p.style.setProperty('--d', `${ORDER.indexOf(k) * 0.8}s`);
-  p.style.setProperty('--c', a.color); p.onclick = () => select(k); refs.pills[k] = p; });
-refs.hubPill = el('pill hub', `<span class="dot" style="background:${ACC}"></span>${esc(CONFIG.hub)}`);
-
-function renderSide() {
-  const a = AREAS[selected];
-  if (refs.cards) refs.cards.forEach((c, i) => {                                // the front card, then the next two peeking below
-    const d = (i - ORDER.indexOf(selected) + ORDER.length) % ORDER.length;
-    c.classList.toggle('front', d === 0);
-    c.style.transform = `translateY(${(d * 1.2).toFixed(2)}rem) scale(${(1 - d * 0.06).toFixed(2)})`;
-    c.style.zIndex = String(ORDER.length - d);
-    c.style.opacity = String(1 - d * 0.22);
-  });
-  if (refs.side && !COMPACT) {
-    const items = COMPACT ? a.list.slice(0, 4) : a.list;
-    let h = `<div><div class="sh"><span class="dot" style="background:${a.color};width:1.2rem;height:1.2rem"></span><b>${esc(a.name)}</b></div><div class="place up">${esc(a.place)}</div></div>
-      <div class="chips"><span class="chip up"><span class="dot" style="background:${a.color}"></span>${esc(a.role)}</span></div>`;
-    if (!COMPACT) h += `<div class="tiles">${a.tiles.map(([v, l]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="l up">${esc(l)}</div></div>`).join('')}</div>`;
-    h += `<div><div class="sec up">${esc(a.listTitle)}</div><div class="list">${items.map(([n, t, s]) => `<div class="li">${n ? `<span class="k">${esc(n)}</span>` : ''}<span class="t">${esc(t)}${s && !COMPACT ? `<small>${esc(s)}</small>` : ''}</span></div>`).join('')}</div></div>`;
-    if (!COMPACT && a.agents) h += `<div><div class="sec up">Tools</div><div class="chips">${a.agents.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div></div>`;
-    if (!COMPACT && a.list2) h += `<div><div class="sec up">${esc(a.list2Title)}</div><div class="list">${a.list2.slice(0, 3).map(([t, r]) => `<div class="li"><span class="t">${esc(t)}</span><span class="r">${esc(r)}</span></div>`).join('')}</div></div>`;
-    refs.side.innerHTML = h;
-  }
-  if (refs.flow) refs.flow.innerHTML = `<div class="main"><div class="hd"><span class="dot" style="background:${a.color}"></span>Workflow · ${esc(a.name)}</div>
-      <div class="steps"><div class="track"><div class="fill" style="background:${a.color}"></div></div>${a.flow.map(s => `<div class="step"><i></i><span>${esc(s)}</span></div>`).join('')}</div></div>
-    <div class="item"><span class="up">Current item</span><b>${esc(a.item[0])}</b><span>${esc(a.item[1])}</span></div>`;
-  ORDER.forEach(k => { refs.kpis[k].classList.toggle('on', k === selected); refs.pills[k].classList.toggle('on', k === selected); refs.tabs[k]?.classList.toggle('on', k === selected); selRings[k].material.opacity = k === selected || k === hot ? 0.9 : 0.45; });
-}
-function select(k, open = true) {
-  if (!AREAS[k]) return;
-  selected = k; renderSide();
-  if (open) document.documentElement.classList.add('seen');                // the hint and the pulse have done their job
-  if (open && EMBED && parent !== window) parent.postMessage({ type: 'studio:area', area: k }, '*');
-  if (EXPORT || paused) draw(lastT);
-}
-const ANCHOR = { research: new THREE.Vector3(-18.9, 3.6, 0), ai: new THREE.Vector3(-4.6, 0.5, -16.9), production: new THREE.Vector3(19.0, 4.6, -6.0), ops: new THREE.Vector3(-6.5, 5.0, 19.6) };
-const HUB_ANCHOR = new THREE.Vector3(0, 3.2, 0);
-const _v = new THREE.Vector3();
-const place = (elm, v) => { _v.copy(v).project(camera); elm.style.transform = `translate(${((_v.x + 1) / 2 * W).toFixed(1)}px, ${((1 - _v.y) / 2 * H).toFixed(1)}px) translate(-50%, -100%)`; };
-const clockFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-function drawOverlay(T, t) {
-  const fade = v => INTRO ? clamp(v) : 1;
-  ORDER.forEach(k => { place(refs.pills[k], ANCHOR[k]); refs.pills[k].style.opacity = fade((T - GROUPS[k].start - 0.25) / 0.3); });
-  place(refs.hubPill, HUB_ANCHOR); refs.hubPill.style.opacity = fade((T - 0.4) / 0.3);
-  for (const k of ORDER) refs.kpis[k].style.opacity = fade((T - 0.2) / 0.4);
-  if (refs.side) refs.side.style.opacity = fade((T - 0.5) / 0.4);
-  const step = Math.floor(t / 2) % 5, within = fract(t / 2), a = AREAS[selected];      // one workflow step every 2s: five per loop
-  if (refs.flow) {
-    refs.flow.style.opacity = fade((T - 0.6) / 0.4);
-    refs.flow.querySelectorAll('.step').forEach((s, i) => { s.classList.toggle('now', i === step); s.classList.toggle('done', i < step); s.querySelector('i').style.background = i < step ? a.color : i === step ? '#fff' : '#fff'; s.querySelector('i').style.borderColor = i <= step ? a.color : ''; });
-    refs.flow.querySelector('.fill').style.width = `${((step + within) / 4.5) * 100}%`;
-  }
-  if (refs.clock) refs.clock.textContent = EXPORT ? '' : `HCMC ${clockFmt.format(new Date())} ICT`;   // live only; hidden in exports
-}
-
-// ================= camera: framed once, held still (?camera=swing brings the old sway back) =================
-const TGT = new THREE.Vector3(-0.6, 1.0, -4.0), BASE_YAW = 28 * Math.PI / 180, PITCH = 36 * Math.PI / 180, SWAY = 12 * Math.PI / 180;
-const SWING = Q.get('camera') === 'swing' && !EMBED;
-let DIST = 160;
-function placeCamera(yaw, dist) {
-  camera.position.set(TGT.x + dist * Math.cos(PITCH) * Math.sin(yaw), TGT.y + dist * Math.sin(PITCH), TGT.z + dist * Math.cos(PITCH) * Math.cos(yaw));
-  camera.lookAt(TGT); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-}
-function freeRect() {
-  const r = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  if (!COMPACT) return { x0: 2.4 * r, x1: W - 46 * r, y0: 8 * r, y1: H - 2 * r };
-  const m = under() ? SITE_M : r;                                           // the side margin: the site's own in its hero
-  const top = (under() ? window.__inset.top + 4 : 0) + kp.offsetTop + kp.offsetHeight + 0.4 * r, right = refs.side ? W - m - refs.side.offsetWidth - 2 * r : W - m;
-  // the block centers in the space between the left margin and the cards, so the space on its left matches the space on its right
-  return { x0: m, x1: right, y0: top, y1: H - 0.6 * r };
-}
-function frameCamera() {
-  camera.aspect = W / H;
-  const free = freeRect();
-  const pts = [];                                                            // the ground of the block and its river
-  for (const x of [-29, 25.6]) for (const z of [-31, 25]) for (const y of [-3.2, 1.5]) pts.push(new THREE.Vector3(x, y, z));
-  pts.push(new THREE.Vector3(-17.5, 7.0, 20.2), new THREE.Vector3(-6.5, 4.6, 19.8), new THREE.Vector3(4.0, 3.6, 20.6));
-  // and the skyline, so a wide, short screen doesn't cut the towers off: Landmark 81, Bitexco, the bridge pylon,
-  // the Ba Son towers, 42 Nguyen Hue
-  pts.push(new THREE.Vector3(13.5, 19.2, -33.6), new THREE.Vector3(-19.6, 14.8, -19.7), new THREE.Vector3(-6.4, 12.8, -31.6),
-    new THREE.Vector3(0.35, 12.4, -33.9), new THREE.Vector3(-26.75, 10.4, -17.6));
-  camera.clearViewOffset();
-  const bounds = dist => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; placeCamera(BASE_YAW, dist);
-    for (const p of pts) { _v.copy(p).project(camera); const px = (_v.x + 1) / 2 * W, py = (1 - _v.y) / 2 * H; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
-    return { x0, x1, y0, y1 }; };
-  const fill = COMPACT ? 1.0 : 0.98;
-  for (let i = 0; i < 6; i++) { const b = bounds(DIST), r = Math.max((b.x1 - b.x0) / (free.x1 - free.x0), (b.y1 - b.y0) / (free.y1 - free.y0)); DIST *= r / fill; }
-  const b = bounds(DIST);
-  _v.copy(TGT).project(camera);                                              // the scene's centre, before any offset
-  view.cx = (_v.x + 1) / 2 * W; view.cy = (1 - _v.y) / 2 * H;
-  const cx = (free.x0 + free.x1) / 2;
-  view.bx = (b.x0 + b.x1) / 2 - cx; view.by = (b.y0 + b.y1) / 2 - (free.y0 + free.y1) / 2;
-  view.tz = 1; view.tx = view.bx; view.ty = view.by;
-  applyView(true);
-  if (EMBED && parent !== window) {   // where the exit street leaves the block, so the site's route carries on from there
-    _v.set(EXIT.x, -3.22, 23.5).project(camera);
-    parent.postMessage({ type: 'studio:corner', x: (_v.x + 1) / 2 * W, y: (1 - _v.y) / 2 * H }, location.origin);
-  }
-}
-// under the site's headline (?top=): the iframe fills the hero, and the map is framed in the space below the headline
-const under = () => EMBED && window.__inset.top > 0;
-function applyInset() {
-  const r = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  document.documentElement.classList.toggle('under', under());
-  document.documentElement.style.setProperty('--stack-top', window.__inset.top + 32 + 'px');   // clear of the glass's bottom edge
-  document.documentElement.style.setProperty('--m', SITE_M + 'px');
-}
-const SITE_M = 48;                                                          // the site's side margin on wide screens (its headline and nav)
-function poseCamera(T, t) {
-  const ph = SWING ? TAU * t / D : 0;
-  view.r = paused || Math.abs(view.tr - view.r) < 1e-3 ? view.tr : view.r + (view.tr - view.r) * 0.22;   // the visitor's turn
-  placeCamera(BASE_YAW + view.r + (SWING ? SWAY * Math.sin(ph) : 0), DIST * (SWING ? 1 - 0.08 * (0.5 - 0.5 * Math.cos(ph)) : 1));
-  applyView(false);
-}
-
-// ================= zoom and pan (the site's hero) =================
-// Desktop: + / − / Reset, ⌘ or Ctrl + scroll (a trackpad pinch sends the same), and drag to move once zoomed in.
-// Touch screens: pinch to zoom and move with two fingers, so one finger always scrolls the page; a Reset pill
-// appears once zoomed. Zoom is a crop of a larger render (setViewOffset), so labels and picking follow it.
-const ZOOM_ON = EMBED && !EXPORT, ZMAX = 3.5, TOUCH = matchMedia('(pointer: coarse)').matches;
-const view = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0, bx: 0, by: 0, cx: 0, cy: 0, r: 0, tr: 0 };   // current, target, resting offset, centre, turn
-let quietUntil = 0;                                                         // no area click right after a drag or a pinch
-function applyView(snap) {
-  if (snap || Math.abs(view.tz - view.z) + Math.abs(view.tx - view.x) + Math.abs(view.ty - view.y) < 0.05) { view.z = view.tz; view.x = view.tx; view.y = view.ty; }
-  else { view.z += (view.tz - view.z) * 0.28; view.x += (view.tx - view.x) * 0.28; view.y += (view.ty - view.y) * 0.28; }
-  camera.setViewOffset(W * view.z, H * view.z, view.x, view.y, W, H);
-}
-function clampView() {                                                      // keep the scene's centre on screen
-  view.tz = clamp(view.tz, 1, ZMAX);
-  if (view.tz <= 1.001) { view.tz = 1; view.tx = view.bx; view.ty = view.by; return; }
-  view.tx = clamp(view.tx, view.cx * view.tz - 0.92 * W, view.cx * view.tz - 0.08 * W);
-  view.ty = clamp(view.ty, view.cy * view.tz - 0.92 * H, view.cy * view.tz - 0.08 * H);
-}
-const turned = () => { const a = ((view.tr % TAU) + TAU) % TAU; return a > 1e-3 && a < TAU - 1e-3; };
-function viewChanged(snap) {
-  const zoomed = view.tz > 1.001 || turned();
-  document.documentElement.classList.toggle('zoomed', zoomed);
-  const zIn = view.tz > 1.001;
-  if (document.documentElement.classList.contains('zoomed-in') !== zIn && EMBED && parent !== window)
-    parent.postMessage({ type: 'studio:zoom', zoomed: zIn }, location.origin);   // the site frosts its headline while zoomed in
-  if (refs.hint && document.documentElement.classList.contains('zoomed-in') !== zIn) refs.hint.innerHTML = refs.hintText(zIn);
-  document.documentElement.classList.toggle('zoomed-in', zIn);
-  if (refs.zoomReset) refs.zoomReset.hidden = !zoomed;
-  if (refs.zoomIn) { refs.zoomIn.disabled = view.tz >= ZMAX - 1e-3; refs.zoomOut.disabled = view.tz <= 1.001; }
-  if (zoomed && refs.zoomHint) refs.zoomHint.hidden = true;
-  if (snap || paused) { applyView(true); if (paused) draw(lastT); }
-  armHome();
-}
-// the map always finds its way back to the default view: 15s after the last touch on a phone, a moment after
-// the mouse leaves on desktop (not while it hovers), and at once when the map scrolls out of sight
-let homeTimer = 0, hovering = false;
-const isHome = () => view.tz <= 1.001 && !turned();
-function goHome(snap) {
-  if (isHome()) return;
-  view.tz = 1; view.tr = Math.round(view.tr / TAU) * TAU; clampView(); viewChanged(snap);
-}
-function armHome(ms) {
-  clearTimeout(homeTimer);
-  if (!ZOOM_ON || isHome()) return;
-  homeTimer = setTimeout(() => (document.documentElement.classList.contains('panning') ? armHome(1500) : goHome(false)),
-    ms ?? (TOUCH ? 15000 : hovering ? 15000 : 2500));
-}
-function zoomAt(sx, sy, factor, snap) {                                     // the point under (sx, sy) stays put
-  const px = (sx + view.tx) / view.tz, py = (sy + view.ty) / view.tz;
-  view.tz = clamp(view.tz * factor, 1, ZMAX);
-  view.tx = px * view.tz - sx; view.ty = py * view.tz - sy;
-  clampView(); viewChanged(snap);
-}
-function panBy(dx, dy) { if (view.tz <= 1.001) return; view.tx -= dx; view.ty -= dy; clampView(); viewChanged(true); }
-
 // ================= one frame =================
-let lastT = 0;
-function draw(T) {
+function pose(T) {
   lastT = T;
   const tf = T < INTRO ? 0 : (((T - INTRO) % LOOP) + LOOP) % LOOP, t = tf % D;   // full-loop time, and beat time
   slab.position.y = T < INTRO ? -7 * (1 - easeOutCubic(clamp(T / 0.5))) : 0;
@@ -1804,118 +1951,10 @@ function draw(T) {
   for (const [hand, k] of clockHands) hand.rotation.z = -TAU * t / D * (k ? 1 : 1 / 12) - (k ? 0 : 1.1);
   poseCamera(T, t);
   drawOverlay(T, t);
-  render();
 }
+function draw(T) { pose(T); render(); }
 
 // ================= sizing, export API, autoplay, picking =================
-const frame = document.getElementById('frame');
-function layout() {
-  const mapH = H - (under() ? window.__inset.top + 4 : 0);                // under the headline, the map's own space sizes the cards and labels
-  const rem = COMPACT ? clamp(Math.min(W / 88, mapH / 50), 7, EMBED ? 11 : 20) : W / 192;
-  document.documentElement.style.fontSize = rem + 'px';
-  frame.style.width = W + 'px'; frame.style.height = H + 'px';
-  const s = EMBED ? 1 : Math.min(innerWidth / W, innerHeight / H);
-  frame.style.transform = EMBED ? 'none' : `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`;
-  if (EMBED) applyInset();
-}
-layout();
-renderSide();
-addEventListener('resize', () => {
-  if (!EMBED) { layout(); return; }
-  measure(); resizeGL(); layout(); frameCamera(); draw(lastT);
-});
-if (ZOOM_ON) {
-  const zc = el('zoom', '');
-  const turn = dir => { view.tr += dir * Math.PI / 4; viewChanged(false); };
-  const tl = el('', '↺', zc, 'button'), tr = el('', '↻', zc, 'button');
-  tl.title = 'Turn the map left'; tr.title = 'Turn the map right';
-  tl.setAttribute('aria-label', 'Turn the map left'); tr.setAttribute('aria-label', 'Turn the map right');
-  tl.onclick = () => turn(-1); tr.onclick = () => turn(1);
-  if (TOUCH) {
-    refs.zoomReset = el('txt', 'Reset', zc, 'button');
-  } else {
-    refs.zoomOut = el('', '−', zc, 'button'); refs.zoomIn = el('', '+', zc, 'button');
-    refs.zoomIn.title = 'Zoom in (or ⌘ / Ctrl + scroll)'; refs.zoomOut.title = 'Zoom out';
-    refs.zoomIn.setAttribute('aria-label', 'Zoom in'); refs.zoomOut.setAttribute('aria-label', 'Zoom out');
-    refs.zoomIn.onclick = () => zoomAt(W / 2, H / 2, 1.6); refs.zoomOut.onclick = () => zoomAt(W / 2, H / 2, 1 / 1.6);
-    refs.zoomOut.disabled = true;
-    refs.zoomReset = el('txt', 'Reset', zc, 'button');
-  }
-  refs.zoomReset.title = 'Show the whole map';
-  // the how-to, until the first touch; zoomed in, how to turn and move
-  const hintText = zoomedIn => `<i></i>${zoomedIn ? (TOUCH ? 'Swipe sideways to turn · up or down to move' : 'Drag sideways to turn · up or down to move')
-    : (TOUCH ? 'Tap a place · swipe to turn · pinch to zoom' : 'Click a place · drag to turn · pinch or + to zoom')}`;
-  refs.hint = el('tap-hint', hintText(false));
-  refs.hintText = hintText;
-  refs.zoomReset.hidden = true;                                             // only once zoomed in
-  refs.zoomReset.onclick = () => { view.tz = 1; view.tr = Math.round(view.tr / TAU) * TAU; clampView(); viewChanged(false); };   // straighten by the short way
-  document.documentElement.addEventListener('mouseenter', () => { hovering = true; armHome(); });
-  document.documentElement.addEventListener('mouseleave', () => { hovering = false; armHome(); });
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) goHome(true); }).observe(document.getElementById('frame'));
-  // ⌘ / Ctrl + scroll and a Chrome or Firefox trackpad pinch zoom toward the pointer; a plain scroll keeps scrolling the page
-  canvas.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-clamp(e.deltaY, -60, 60) * 0.012), true); }, { passive: false });
-  if (!TOUCH) {   // Safari's trackpad pinch arrives as gesture events
-    let gs = 1;
-    canvas.addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; });
-    canvas.addEventListener('gesturechange', e => { e.preventDefault(); zoomAt(W / 2, H / 2, e.scale / gs, true); gs = e.scale; });
-  }
-  // drag: at rest it turns the map, zoomed in it moves it. On touch at rest a sideways swipe turns it and a
-  // vertical swipe is left to the page (touch-action: pan-y); zoomed in, one finger moves the map in any
-  // direction (touch-action: none). Two fingers pinch, move and twist.
-  let drag = null, pinch = null;
-  const turnish = (dx, dy) => Math.abs(dx) >= Math.abs(dy) * 0.7;              // a swipe up to ~55° off horizontal still turns the map
-  // on a phone, once a one-finger swipe reads as a turn (or a move, zoomed in), the page holds still; otherwise a
-  // slightly diagonal swipe starts a page scroll, Safari cancels the turn, and only two fingers seem to work
-  let touch1 = null;
-  canvas.addEventListener('touchstart', e => { touch1 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, mine: null } : null; }, { passive: true });
-  canvas.addEventListener('touchmove', e => {
-    if (!touch1 || e.touches.length !== 1) return;
-    if (touch1.mine === null) {
-      const dx = e.touches[0].clientX - touch1.x, dy = e.touches[0].clientY - touch1.y;
-      if (Math.hypot(dx, dy) < 6) return;
-      touch1.mine = view.tz > 1.001 || turnish(dx, dy);
-    }
-    if (touch1.mine && e.cancelable) e.preventDefault();
-  }, { passive: false });
-  canvas.addEventListener('pointerdown', e => {
-    if (e.button !== 0 && e.button !== 2) return;
-    if (e.pointerType === 'touch' && drag) { drag = null; return; }              // a second finger: the pinch takes over
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: null, touch: e.pointerType === 'touch', move: e.button === 2 || e.shiftKey };
-  });
-  canvas.addEventListener('contextmenu', e => { if (view.tz > 1.001) e.preventDefault(); });   // zoomed in, a right-drag moves the map
-  canvas.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id || pinch) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.mode) {
-      if (Math.hypot(dx, dy) < 6) return;
-      const zoomedIn = view.tz > 1.001;
-      if (drag.touch && !zoomedIn && !turnish(dx, dy)) { drag = null; return; }   // at rest, only clearly vertical swipes scroll the page
-      // a drag that starts sideways turns the map, zoomed in or not; zoomed in, one that starts up or down (or a
-      // right- or Shift-drag) moves it, in any direction from there
-      drag.mode = zoomedIn && (drag.move || !turnish(dx, dy)) ? 'pan' : 'turn';
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
-      document.documentElement.classList.add('panning', 'seen');
-    }
-    if (drag.mode === 'pan') panBy(dx, dy);
-    else { view.tr -= dx * 0.006; view.r = view.tr; viewChanged(true); }
-    drag.x = e.clientX; drag.y = e.clientY;
-  });
-  const endDrag = () => { if (drag && drag.mode) quietUntil = performance.now() + 250; drag = null; document.documentElement.classList.remove('panning'); };
-  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-  // two fingers pinch, move and twist
-  const two = ts => { const r = canvas.getBoundingClientRect(); return { x: (ts[0].clientX + ts[1].clientX) / 2 - r.left, y: (ts[0].clientY + ts[1].clientY) / 2 - r.top, d: Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY), a: Math.atan2(ts[1].clientY - ts[0].clientY, ts[1].clientX - ts[0].clientX) }; };
-  canvas.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); pinch = two(e.touches); } }, { passive: false });
-  canvas.addEventListener('touchmove', e => {
-    if (e.touches.length !== 2 || !pinch) return;
-    e.preventDefault();
-    const m = two(e.touches);
-    const twist = ((m.a - pinch.a + Math.PI * 3) % TAU) - Math.PI;
-    if (Math.abs(twist) > 0.002) { view.tr += twist; view.r = view.tr; }
-    zoomAt(m.x, m.y, m.d / Math.max(pinch.d, 1), true); panBy(m.x - pinch.x, m.y - pinch.y);
-    pinch = m;
-  }, { passive: false });
-  canvas.addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; quietUntil = performance.now() + 400; } });
-}
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 // make the map feel pressable: the area under the mouse lights up (ring on the ground, outline on its label), and
 // until the first tap the map spotlights each area in turn, every couple of seconds
@@ -1923,7 +1962,7 @@ function setHot(k) {
   if (hot === k) return;
   hot = k;
   ORDER.forEach(a => { refs.pills[a].classList.toggle('hot', a === k); selRings[a].material.opacity = a === selected || a === k ? 0.9 : 0.45; });
-  if (paused) draw(lastT);
+  if (paused && document.documentElement.classList.contains('drawn')) redraw();
 }
 function areaAt(cx, cy) {
   const r = canvas.getBoundingClientRect();
@@ -1962,7 +2001,60 @@ canvas.addEventListener('click', e => {
   for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object; while (o && !o.userData.area) o = o.parent; if (o) { select(o.userData.area); break; } }
 });
 
-addEventListener('inset', () => { layout(); frameCamera(); if (paused) draw(lastT); });
+
+// ================= fewer, bigger pieces =================
+// The city is about a thousand small meshes, each drawn up to three times a frame (shadow, picture, ambient occlusion).
+// Nearly all of them never move, so once everything is built the still ones are joined: one mesh per finish (roughness,
+// glow, shadow) and area, with each part's color kept in its corners. What moves or changes color stays separate.
+function joinStill() {
+  const keep = new Set([...padMeshes, ...clockHands.map(h => h[0])]), live = new Set([recMat, faceBg, ...hubRings]), bins = new Map(), indexed = new Map();
+  const corners = g => {                                                    // a geometry's distinct corners, and its triangles as an index
+    if (indexed.has(g)) return indexed.get(g);
+    const P = g.attributes.position.array, Nn = g.attributes.normal.array, ix = g.index, n = ix ? ix.count : P.length / 3, seen = new Map(), src = [], tri = new Uint32Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = ix ? ix.getX(i) : i, k = `${P[v * 3]},${P[v * 3 + 1]},${P[v * 3 + 2]},${Nn[v * 3]},${Nn[v * 3 + 1]},${Nn[v * 3 + 2]}`;
+      let j = seen.get(k); if (j === undefined) { j = src.length; seen.set(k, j); src.push(v); }
+      tri[i] = j;
+    }
+    const r = { P, Nn, src, tri }; indexed.set(g, r); return r;
+  };
+  const walk = (o, area) => {
+    if (keep.has(o) || o.userData.noAO || !o.visible) return;
+    for (const c of o.children) walk(c, area);
+    const m = o.material;
+    if (!o.isMesh || o.isInstancedMesh || o.children.length || !m.isMeshStandardMaterial || m.transparent || m.map || m.clippingPlanes || live.has(m) || o.renderOrder) return;
+    const glow = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : '', k = [area, m.roughness, m.metalness, m.side, m.flatShading, glow, o.castShadow, o.receiveShadow].join('|');
+    if (!bins.has(k)) bins.set(k, { area, m, cast: o.castShadow, receive: o.receiveShadow, parts: [], v: 0, i: 0 });
+    const b = bins.get(k), c = corners(o.geometry); b.parts.push([o, c]); b.v += c.src.length; b.i += c.tri.length;
+  };
+  scene.updateMatrixWorld(true);
+  for (const p of pieces) if (!p.anim) walk(p.obj, p.obj.userData.area || '');
+  const nm = new THREE.Matrix3();
+  for (const b of bins.values()) {
+    if (b.parts.length < 2) continue;
+    const pos = new Float32Array(b.v * 3), nor = new Float32Array(b.v * 3), col = new Float32Array(b.v * 3), idx = new Uint32Array(b.i);
+    let v = 0, i = 0;
+    for (const [o, c] of b.parts) {
+      const e = o.matrixWorld.elements, n = nm.getNormalMatrix(o.matrixWorld).elements, { r, g, b: bl } = o.material.color, flip = o.matrixWorld.determinant() < 0;
+      for (let j = 0; j < c.src.length; j++) {
+        const s = c.src[j] * 3, d = (v + j) * 3, x = c.P[s], y = c.P[s + 1], z = c.P[s + 2], nx = c.Nn[s], ny = c.Nn[s + 1], nz = c.Nn[s + 2];
+        pos[d] = e[0] * x + e[4] * y + e[8] * z + e[12]; pos[d + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; pos[d + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        const a = n[0] * nx + n[3] * ny + n[6] * nz, q = n[1] * nx + n[4] * ny + n[7] * nz, w = n[2] * nx + n[5] * ny + n[8] * nz, l = Math.hypot(a, q, w) || 1;
+        nor[d] = a / l; nor[d + 1] = q / l; nor[d + 2] = w / l; col[d] = r; col[d + 1] = g; col[d + 2] = bl;
+      }
+      for (let j = 0; j < c.tri.length; j += 3) { idx[i++] = v + c.tri[j]; idx[i++] = v + c.tri[flip ? j + 2 : j + 1]; idx[i++] = v + c.tri[flip ? j + 1 : j + 2]; }
+      v += c.src.length;
+      o.removeFromParent();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const m = b.m.clone(); m.color.set('#ffffff'); m.vertexColors = true;
+    if (Object.hasOwn(b.m, 'customProgramCacheKey')) { m.onBeforeCompile = b.m.onBeforeCompile; m.customProgramCacheKey = b.m.customProgramCacheKey; }
+    const one = new THREE.Mesh(geo, m); one.castShadow = b.cast; one.receiveShadow = b.receive; if (b.area) one.userData.area = b.area;
+    one.matrixAutoUpdate = false; scene.add(one);
+  }
+}
 
 window.CONFIG = CONFIG;
 window.TIMELINE = { introDuration: INTRO, duration: LOOP, beat: D, fps: FPS, introFrames: Math.round(INTRO * FPS), loopFrames: Math.round(LOOP * FPS) };
@@ -1970,31 +2062,78 @@ window.TIMELINE = { introDuration: INTRO, duration: LOOP, beat: D, fps: FPS, int
 window.renderAt = T => { draw(T); return new Promise(r => document.hidden ? setTimeout(r, 0) : requestAnimationFrame(() => requestAnimationFrame(r))); };
 window.selectArea = select;
 window.__debug = { walkInfo };
-let paused = false;
+// asks the graphics driver for the shaders `obj` needs and waits without blocking the page
+async function shaders(obj, target = null, lit = null) {
+  renderer.setRenderTarget(target); renderer.compile(obj, camera, lit); renderer.setRenderTarget(null);
+  const t0 = performance.now();
+  while (performance.now() - t0 < 20000 && !renderer.info.programs.every(p => p.isReady())) await new Promise(r => setTimeout(r, 8));
+}
+const finish = () => { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };   // waits until the frame is really drawn
+const timed = T => { const t0 = performance.now(); draw(T); finish(); return performance.now() - t0; };
 window.ready = (async () => {
-  const fonts = Promise.all([document.fonts.load('600 40px "Space Grotesk"'), document.fonts.load('400 40px "Space Grotesk"'), document.fonts.load('500 40px "IBM Plex Mono"')]).then(() => document.fonts.ready).catch(() => {});
-  await Promise.race([fonts, new Promise(r => setTimeout(r, EXPORT ? 15000 : 1200))]);
-  frameCamera();
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (EXPORT || still) { paused = true; await window.renderAt(INTRO); if (EMBED && parent !== window) parent.postMessage({ type: 'studio:ready' }, location.origin); return; }
-  let start = null, offset = 0, raf = 0;
+  if (!EMBED) {   // on its own, or exporting a video: the fonts have to be in before the first frame
+    const css = document.getElementById('fonts');
+    if (css && css.media === 'print') await Promise.race([new Promise(r => css.addEventListener('load', () => setTimeout(r))), new Promise(r => setTimeout(r, EXPORT ? 15000 : 1200))]);
+    const fonts = Promise.all([document.fonts.load('600 40px "Space Grotesk"'), document.fonts.load('400 40px "Space Grotesk"'), document.fonts.load('500 40px "IBM Plex Mono"')]).then(() => document.fonts.ready).catch(() => {});
+    await Promise.race([fonts, new Promise(r => setTimeout(r, EXPORT ? 15000 : 1200))]);
+  }
+  await breathe();
+  resizeGL(); frameCamera(); pose(INTRO);
+  if (!INTRO) joinStill();
+  await breathe();
+  if (ao) ao.enabled = false;                                               // the first frames go without it; it joins below
+  await shaders(scene, composer ? composer.renderTarget1 : null);
+  aiMats[1].map = aiFirst; aiMats[1].needsUpdate = true;
+  if (Q.has('still')) return;                                               // _build/stills.mjs takes over from here
+  built = true;
+  const quiet = EXPORT || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  draw(INTRO); finish();                                                    // uploads the city; the next one shows this computer's real speed
+  const slow = !quiet && EMBED && timed(INTRO) > 200;
+  if (!EXPORT) startScreens();
+  if (quiet) { paused = true; if (ao) ao.enabled = true; await window.renderAt(INTRO); show(); tell('studio:ready'); return; }
+  // under five frames a second (no graphics card, or a very old one), moving all the time would only freeze the page. The
+  // still stays, everything on it works, and the map draws when it's turned or zoomed
+  if (slow) { paused = true; tell('studio:ready'); return; }
+  let start = null, offset = 0, raf = 0, aoIn = null;
   let warned = false;
   // schedule the next frame first, so one bad frame (a slow first load on a phone, say) can't stop the loop
-  let shown = false;
   const tick = now => {
     raf = requestAnimationFrame(tick);
     if (start === null) start = now;
+    if (aoIn !== null) { ao.blendIntensity = clamp((now - aoIn) / 500); if (ao.blendIntensity === 1) aoIn = null; }
     try { draw(offset + (now - start) / 1000); } catch (err) { if (!warned) { warned = true; console.error(err); } }
-    if (!shown && EMBED && parent !== window) { shown = true; parent.postMessage({ type: 'studio:ready' }, location.origin); }   // the site swaps its placeholder for the map now, not on page load
   };
+  // ambient occlusion: its shaders are the heaviest, so they're prepared while the map is already up, then it eases in
+  if (ao) {
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), prep = async (m, target) => { quad.material = m; await shaders(quad, target, scene); };
+    const all = (async () => { await prep(ao.gtaoMaterial, ao.gtaoRenderTarget); await prep(ao.pdMaterial, ao.pdRenderTarget); await prep(ao.copyMaterial, composer.renderTarget1); await prep(ao.blendMaterial, composer.renderTarget1); await prep(ao.normalMaterial, ao.normalRenderTarget); })();
+    const join = ramp => { ao.blendIntensity = ramp ? 0 : 1; ao.enabled = true; if (timed(lastT) > 120) { ao.enabled = false; draw(lastT); } else if (ramp) aoIn = performance.now(); };   // too much for this computer: go on without it
+    let early = false;
+    await Promise.race([all.then(() => { early = true; }), new Promise(r => setTimeout(r, 400))]);
+    if (early) join(false); else all.then(() => join(!window.__held));
+  }
   // draw only while someone can see it: not in a hidden tab, and not while the site holds it
   const stop = () => { cancelAnimationFrame(raf); raf = 0; if (start !== null) offset += (performance.now() - start) / 1000; start = null; };
   const go = () => { if (!raf && !document.hidden && !window.__held) raf = requestAnimationFrame(tick); };
+  draw(INTRO); show(); tell('studio:ready');                                // the still's own moment, so the live map fades in exactly over it
   go();
-  if (!raf && !shown && EMBED && parent !== window) { draw(INTRO); shown = true; parent.postMessage({ type: 'studio:ready' }, location.origin); }   // held from the start: one frame, so it's there on the way back
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : go()));
   addEventListener('hold', () => (window.__held ? stop() : go()));
 })();
+// for _build/stills.mjs: the map with its camera `dist` away, `h` pixels tall, and where the picture sits in the camera's view
+window.stillAt = async (dist, h) => {
+  const w = Math.round(h * 1.75); W = w; H = h; PR = 1; resizeGL();
+  await aiFirstIn;
+  camera.clearViewOffset(); DIST = dist; Object.assign(view, { z: 1, tz: 1, x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0 });
+  if (ao) { ao.enabled = true; ao.blendIntensity = 1; }
+  draw(INTRO); draw(INTRO);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(canvas, 0, 0);
+  const d = x.getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 2) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, o = document.createElement('canvas'); o.width = cw; o.height = ch; o.getContext('2d').drawImage(canvas, x0, y0, cw, ch, 0, 0, cw, ch);
+  const blob = await new Promise(r => o.toBlob(r, 'image/png'));
+  return { touches: x0 === 0 || y0 === 0 || x1 === w - 1 || y1 === h - 1, w: cw, h: ch, box: [(x0 - w / 2) / (h / 2), (y0 - h / 2) / (h / 2), (x1 + 1 - w / 2) / (h / 2), (y1 + 1 - h / 2) / (h / 2)], png: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(blob); }) };
+};
 </script>
 </body>
 </html>

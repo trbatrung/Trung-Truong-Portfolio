@@ -1,0 +1,8 @@
+{
+  "name": "map-build",
+  "private": true,
+  "type": "module",
+  "description": "Rebuilds studio/lib (three.js, bundled) and img/map (the map's stills). Not published: GitHub Pages skips folders starting with _",
+  "scripts": { "lib": "node lib.mjs", "stills": "node stills.mjs" },
+  "devDependencies": { "esbuild": "0.28.2", "playwright-core": "^1.55.0", "three": "0.169.0" }
+}

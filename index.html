@@ -17,10 +17,35 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://ethantrungtruong.com/og.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a0b0d'/%3E%3Ctext x='50' y='55' font-family='Georgia,serif' font-size='56' font-style='italic' font-weight='600' fill='%23e6a15b' text-anchor='middle' dominant-baseline='central'%3ETT%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>   <!-- three.js, for the map -->
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- fonts from this site (fonts/, made by _build/fonts.py), so the first paint waits on no other server; the headline's three come first -->
+<link rel="preload" as="font" type="font/woff2" href="fonts/fraunces-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/ibm-plex-mono-latin-500.woff2" crossorigin>
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/fraunces-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/fraunces-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-vietnamese-500.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext-500.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-vietnamese-600.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext-600.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<style id="lateFonts" media="print">   /* only used further down the page: switched on once the live map is up, or at the first scroll */
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400 500;font-display:swap;src:url(fonts/fraunces-italic-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400 500;font-display:swap;src:url(fonts/fraunces-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400 500;font-display:swap;src:url(fonts/fraunces-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/newsreader-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}.hero{height:auto;min-height:0}.map{display:none}</style></noscript>
 <style>
   :root {
@@ -164,8 +189,8 @@
 
   /* the map: fills the rest of the first screen */
   .map { position: relative; z-index: 1; flex: 1; min-height: 340px; margin-top: 4px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* a long press on a phone shouldn't select the map */
-  .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .8s; }
-  .map.live iframe { opacity: 1; }
+  .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .map.ui iframe { opacity: 1; pointer-events: auto; }   /* its labels and cards are up; its canvas fades in by itself, over the still */
   .hero-glass { display: contents; }   /* phones: just the band */
   @media (min-width: 761px) {   /* the band lays out as before; its pane reaches 30px past the copy, for the glass */
     .map { position: absolute; inset: 0; margin: 0; min-height: 0; }
@@ -185,16 +210,12 @@
   .mac-lights button:not(:disabled):hover::after { content: "+"; position: absolute; inset: 0; text-align: center; }
   .mac-title { font: 500 12.5px var(--mono); letter-spacing: .02em; color: #8a8a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* until the map has drawn its first frame: a quiet label, gone the moment the map is ready (no overlap) */
-  .map-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .7rem; color: rgba(241,237,230,.55); transition: opacity .15s; }
-  .map-loading i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); animation: pulse 1.4s infinite; }
-  .map.live .map-loading { opacity: 0; pointer-events: none; }
-  /* no WebGL, or three.js couldn't load: a still of the map in its place */
-  .map-still { display: none; }
-  .map.failed iframe, .map.failed .map-loading { display: none; }
-  .map.failed .map-still { display: block; position: absolute; left: 0; top: var(--still-top, 0px); width: 100%; height: calc(100% - var(--still-top, 0px)); object-fit: contain;
-    -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 10%, #000 90%, transparent); -webkit-mask-composite: source-in;
-    mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 10%, #000 90%, transparent); mask-composite: intersect; }   /* feathered into the Ember */
+  /* a still of the map, there from the first paint and lined up with the live one, which fades in over it. It also stays
+     if the live map can't run (no WebGL) */
+  .map-still { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; cursor: pointer; -webkit-user-drag: none; }
+  .map-still:not([src]) { visibility: hidden; }
+  .map.live .map-still { visibility: hidden; transition: visibility 0s .7s; }   /* once the live one covers it */
+  .map.failed iframe { display: none; }
   /* keyboard only: jump past the nav and the map */
   .skip-link { position: fixed; left: 12px; top: -80px; z-index: 1000; padding: .8rem 1.1rem; border-radius: 999px; background: var(--amber); color: #17130c; font: 600 .74rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
   .skip-link:focus { top: 12px; }
@@ -672,7 +693,7 @@
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
   @media (prefers-reduced-motion: reduce) {   /* still dots and jumps instead of glides, for people who asked for less motion */
     html { scroll-behavior: auto; }
-    .nav-tc::before, .hero-status .live, .map-loading i { animation: none; }
+    .nav-tc::before, .hero-status .live { animation: none; }
   }
   /* content is visible by default; motion is pure enhancement (never leaves anything hidden) */
   .reveal { transition: opacity .7s ease, transform .7s ease; }
@@ -728,13 +749,13 @@
   <div class="hero-copy">
     <div class="hero-glass">
     <div class="lead">
-      <div class="hero-eyebrow mono reveal"><span class="bar"></span> Trung (Ethan) Truong · Creative Producer &amp; Technologist</div>
-      <h1 class="reveal">
+      <div class="hero-eyebrow mono"><span class="bar"></span> Trung (Ethan) Truong · Creative Producer &amp; Technologist</div>
+      <h1>
         I build the work, <span class="craft">and the systems behind it</span>.
         <span class="l2">Research, film, motion and creative technology. Eight years, concept to delivery.</span>
       </h1>
     </div>
-    <div class="hero-cta reveal">
+    <div class="hero-cta">
       <div class="cta-row">
         <div class="tri" role="group" aria-label="Open the work by area">
           <button type="button" data-area="research"><i style="--c:#4f9fe6"></i><b>Research</b><span>↗</span></button>
@@ -750,8 +771,71 @@
   </div>
   <svg class="route-head" id="routeHead" aria-hidden="true"></svg>
   <div class="map" id="studio" role="region" aria-label="Live 3D map of the four areas: research, AI work, video production and operations">
-    <div class="map-loading mono"><i></i>Loading the map</div>
-    <img class="map-still" src="img/map-still.jpg" alt="The 3D map of Saigon: Ben Thanh Market for research, the glass floor by Bitexco for AI work, the riverside studio lot for video production" loading="lazy">
+    <img class="map-still" id="mapStill" style="background: url(data:image/webp;base64,UklGRpgWAABXRUJQVlA4WAoAAAAwAAAAswAAfgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZBTFBIcggAAAHwhm2bIUnbth2RWVVtd49t21ymR6dt27Zt27Ztd1/LdY5t42yzqkupOI4fnZMTlRUVvyNiAkBhWcWFIHvG5BO6dlW27Ir6MH+wgI9K1oeHy650mOaPofdk+YYNjXeMlBvre+wZXZgvpn2Q503v2VtcYLHdMUduPZbY1u4jdT/M/sRb6LiGzc+NE1W0mqz35DZ4CxF/PNcHbNEXB9Dyg6DPaEA0/xwihvVsIet5uY3ZSUQflfggeO43bvlXLXm4cuh6JKLIeYL6d5Bxi1RKzp+RdRCzaoho0+tfXNO9ICs1Bdf/Wtgp6+wot+ufSRARtR8rRhttUPIKJpE+38c7lt1fWaZ5mFdHRNxxkntrVl9WlAKt9/3/7wYA+tw6JEIHO7UeJkSf+jonbP66lzTGLLWIuJWo+eqC4SG3Y5rJHZG3naL3v+2Htw7PExEa9+TSQQCQew8njy2LRbAe220iwvAwWWhvJsgVHXPLYLfT2w5ARNGz+/1mOnbzmbqAoukfL58KAPlPk9emaSK0CQZ1bustC3Z/3I2I9g0HgOwgXBLx4Hw9uLKGiJwXskErLNY9BfpXvr/saB2g6C1P9SNF6JVOJ6wrlcarhofaUQCBx9486tmEBzL3/FhLhNsW6XnX7tr3zQvHFhwod/jcD6uPKgMoeddT7VARwRPRZXuuLOCCiIfGcQDTt1tNS5JeCB1OFL115sxRmzg6VviukJvWZcyxb1cfModByfueagaLCF1OnfmKgDTujHponQQwZT8Z+x1Prphs/vXmHzqQiH+Wl3/Ui/eM1kJDxp36v2VzTugJZV962t9bRPbdLs6vTBpHtHlonwYwYichkki0DSOOZC6bFzynzTSWDy4aNveiVdvfuezIiq6/edrdRUTOcy72+yDNk1o9dMxhbFE9pdZacdusu5JE7bcf8eSe9qRjxGt+fGSlp+2lIvLedzGfkMfsJg/x+fr09U6K0ElGWh0ibkSTnDqj3bjDC24tFpH/vYtxszym1HtIHrFom01pGG/wtK5ARGG1S/J8eUyo82C9vc+hdEy2e+FLckQUrXGJHyONXkc2eECbU1omPDn/hESU7HCJzZUEG7U84nhI23ibp7+CIipqXaLj5KDN2GqRBI2YF/u7gADWs9UlPEAOM3fbJENEL9Y7mojBUZemrnI4PUzS5fuvzj44bbzZCfcWyuHodvmQvUSAPs/pxDdkyWFei4Rw91G9sw4meDx2cqo1OUxplhDZ4bqqGyaWal5Cl1Jn+ytI95AemH/5xE8MGRGhHW/Z+dGJA3IOkH2Xi/VSmrFhf/98Z31Hq4Fy6oxmpH7FAzMrAgCQ+6yLcU96aZO2mpbBSfpOonXvd+cO7fPiSpfk5ek1ZodNmRKtjoZ9ccslcYoHVpYb8N20VsrI1qPDC5iLNnzj6s/ndQ36a3RLZsJ43doXxwAAK/2Hc7Nl189X9PHTwKbMREQ89kC5zvJftqizHT7XT30aMxZhZMtn594RI3fneB8VvZXIXERoRcJ0QHuGf8peiWIm854c5Jvun8aQlOHMvtn+GPN7AkkZsXX7r1cXp46NWmaSWjqR91KmTVtrkXLGUqUv3maTelopCp2y1yH1xN9Sk3NZnUMKWjdBnD5+Ttc7mzkpqHGRJoZNuKDvmdv2V0WQFJS/kwdC9YXrW9c1cUJSUdzQH4QGT97lkLqGD2NiJu/jpK72fSEQOy1G6sp/KwfBs+Pqgv9NBJEFWdqEaltdEhdoIoZ+/MbVq21SVuetPDh4NqnasmOclBXX9oeDZ5WrHVJZbDuMCQhWOaS05j0hEMiquNI4v5SD0A8clcG9E0HsQ7bKxM7XBF1uKYz9Rh4IPsZUF76qP4ieZigLNh/ChA2MKkvyriAIL21ERXF+KgfxWZu5mvDdEyCF7KY6VBHsOFdLReCoWiUxX8uDFIZO2MNJQZ2V/SCFOefUIykoNi5iKci/shVJRRN3BEF88W0RJBW1fywD8eWPxElJ+c5xIL77iwYpKYbP0sT1ed8iNTVezQXRbPA3Nqmps6IPiGaj/uKkplg/H0Rrk5YhKWr81oCwaRuRFNX6oQSEL0FSVL5zNIi3SFGx/TSWgrCqJF/JgRS+EkUlsVf0glQW37HKVhBePxdSy3r9Um+gakRvDqQIoHDuS+tbLKUwfygGH2pdj/5ke9hRBmfnCPBpsM95v+yNciXAtpOYXwAge9iN/9YlMPMlXsoGf+dPemxdk4GZzV7ZA3zPSirf2t5mYebi9TMgLfVux3+7r8PJUBi9Xk8PAAj2u6i6LsYzkflDEaRzzvDb1zYleaZxdg+BNGcFk5/b3mZiJsG2Y1m6AYBWtvCj/REbM0bihSyQo97z5F/ro05msFd1A3mGBl6+rDnB5cfrp4Jcc8fcu6nNQLlhxzW6ZABY8axX9oQtlJj5XQHIWOt6xBe1URsl5ewcDLIO9D3rr6a4IyNsOZpJCwCyh1+/qjXJpZN4JgSSz5/8yLawiVKxl3cB+bOy+W/ti1ooDV47BTKj1uOEbxriDkoBI1dqGQIAggMvrmpJcgmYX+dDRs0ee9vaiMnTzNk2ADJu4ayndkQtTCNsPoplHgBWcfj7NXEb0yX+ZBAytN77zJ+ak05a2P9WQAYPDrv637DJfYf7J0OGz5l038aYhf4KX6FlOgBWVPnS3oSN/jE/ywMlZF2P+7TBcNAffNMAUEa93/m/t1vcB9h4FChlaORNy2M2pir+eFAtACB3+mNbkw6mwq4qBwVlxYe88Z/JURTumQyKyrqd+nWLzcW0X66pCgDoAy6rijp4cObHuaC2oTF3rjU4euPr+oP65s56ZpeNXuqPBCVmJUe+38DRLf5IQI0AQOt+9o8RJCLz8xJQaX3gdUuS+y/MhzQGVlA4IDAMAABQPwCdASq0AH8APtFYokuoJSMhsBStKQAaCUDFACCaIkyD5AfbaVHcP89Vpte89YCn/MfxL9wPkR+1/Hrz380wXbNb+p785gMMXlWrH54Dv8ahvSs9BT9a1FIkx3sWK4maiM3mWQmTKKS5GcszgOxEUOHC5lAsdvMktHyCEl7bYJxowxcyM0RW+WO3sBIP3yrQwL/BT5aTIK1m7NQbdguomtJCzVVf1HTp8qOM0WtbQr+TmuRVHhEHBA6piWXIsJ4+q4CrA13wzUs5dw1dNW2Xu9Y35eUG/jcaGRxfb1NG/XUSNZshRHhWBylgX8t4qFPZPK/EhNRvNk05FLRZw4Z6/IPyjrU9kh0osYJ2fKJj4KihRHnQNncLHPHxYmlC0QrTI1YJTYbR4u1BfEl36eXkcJm8bIE38qnhMqH9uZ5LltgoaV9woo3tXxAOXil5Doj7k34f72UUlWRTJclzEj7ZC6nYGb01oqdNmXcyOrMPBU3yudQgl94q5+8EzoR7q6t2LNjbdNv/Zq+FCi1D06JnYwc+mjZUOCFKRT1n4vPb2er0Y5O0xiW65QIEfVZsAIhhI+Fwb3G/29P9t1LP2xkusGxd2d3NSkC8QKJXGXuVWxXARwO+5j2QvMoT9Ms8jCDfLWjD71ktlyu70PB/3UWdjbXzQInZqzoa0qA3HpJuEc1S6AD8ucAAXKBEfJvBg2MTPk8vLUrDposgiAJnVJy5xv2qhcUqs9x2GgSPK9uQXcaBF2vs8CwxekAtr3dlMmwYrrbSeu2JZyCuBsuy9G751QEx0oNcSzR06rjfovi+deCg1kA55rBJZd1GFQaEKOR51E65GbGJ4Xh/RcADs1uDjwk59hb4SM6mO7JRTMRQctrhePCZGPFe2PxSxb3ufpPLR8l2kUbljgCqSAx9bubFpzJ+nVDEk4MddoT/ax1cgiOTyeX+4EF6euj1Tef4spHKfSBbzoRzoqjDrwH8Wf//gTvET/+7NP5sVReXlhrq9Jex2HIH15cXQNOPc0a6kXl6/dS51gGGXbpJ7MO5u7zPN4XUUdNjiib5Hbbo7FawbUk3YxFMxb8n73tt6icVa2rgdqcUvGFjO1chzkRwMz4cqtADK2ILTnKBucu4K00HtRvAmk/TAFQIYF8F7rj26UqWB2Dz5QKf07x3p6Z6cULm5EWdm/Dq/6Nz0yWeUP6Asu9gplRnjC0QiXnkA1VpuDiJqpa8x0+X/Qjbh041pPM6jMNLAxNAgt3OQC+5F7Vuo164jD1j4E8y4e6UUgxGVp3r1xUDsHvPmQpyi9gNCxeFZ8UrdVSDx8sm75WLSB/G5Y14MiDTzlwbFjmwE1m2l14E/3jCmuNrFtzDS3XXwX+ZSHASl7zglRuuS9yHHIKZmwcyXIJJPK/pIHXXm6C2PeQvfjZSCnUqDVdIiI8daqRbYF51EHJwrm4SAGVjXzBpCEb8yQHqd0JdSEtaHfkdLNs9UJ2JtQBI2fRZ8+25v4rZ+LkaeaM8yicFPjUIQPUlizIauQa6ZLfNrUR8FvVJirMGU0LH2BDb5c42wvMWo4FguoGyVt1RDu1plTCPTkDSAPYxVhujnbq0cFB6P8gFEXipxPtb9vTugtzbd9AH9TDWih0XnggV94RcCxFnFcKY/eNfBBNY86LBkJ/TdJ2OxKVPn0oPIoMqcbWfff4kSTyWiA15VuQGiTz5SN/W2tYkiNJpOidUp3rWpCjqH9/b1+TZu3hCTgM/G1ivxBwGRD+EOsjmFTorYFICFbsh+aen2YSuqo/t+VoVtdK75M6g90wBoaNdCXz14X1X6BBjQLLMN5DaMaCLDeXkyjpTtxTlQOoR9rAovFoFgDerLeBXCB8stlNJoBGEI4LGIwjoM7MclTTtcZNjPHwMbqyxGqKJSnGxQCulQKS6YnrkZzrMa2y8l28XKqmqIb7VLF6mzDNgUGm5rb636m4bnNx6G8xcB245CAR2Lkw1MKQNnQgRUCTGdolU/D7IdddUJwM3b3JaZdUZ+q0wbmwcWROVpGfGu4OjQzoMbbsVKeuqWm3pmD1cZhw0B0W32t11B8NCrzTNRHh8ZXFe68X7Sgv1mHYQMRsfVOm2wZiT6iubBlvksaezQZxRqXhHmpd82s8S1YGwBV5fjL5cqEMv0XdYdJjZIgpu/MyfqySuL0NT0lvLpui9Ri2SzJYQQzJG0fzEY4Fy9RslVD4kyKyETlKExyEU+2aIWmD6P1PV0ogWM2+zXKVPFfsBascHcFGtEw5mZK0blq4wnKMiozm4ETb4uot97jdKzMaVBFT51YC/Y9kzo/QTWvKPJf9IbJUn/ARGa9Zhl/u8Ztv7G2NiL2u+mcfsTLmgbLoQUfVS+9Nhc40nvz/kyiqx2L0MgnpWAfbaUxJKmsIXXiALMZLQ6wCan7Xz3XgrUb/dkAExoyVdX1aLWe0VThQicC+4U+A5lUqLES+I+aoPqfiOb6foWRK7Y9tmOtVesmHONNv/L9Di8h3JWgcY0pVrYxMlp+xDPbDaxiwXxKWSsQcCCUj9Ba1x2qohw4k2jW673bXysxiWUtxAxPyIH8nGbn1sd5V9gjln17Ty9Oal1aGzPeA/JgjdFZyULw/q17//67VKbbiPXXLoXmRyHchv2DxYoW8MfVKj7LqASsiVuJAIuhC6dK9a3PFPyydD3kgnhaIzF/2XO6tdsZh4j/HBIOBSxIQSvvB6NeM7vxCRjCOMd6ra1NgT+kQJfedNeUpaWmFHzUCi3KjaIjYhQ0eUeWW340y+1VEEO9vvnxq6N8D27cn8RQCMQCo2D+fZRpuYsTFZ+r7+UwH6UZme4KyXCpTHD29zMPEpzcki01WpyGWMZeuiepg18fH46+65YJU8ayx9QtgSZVuZOW1Jo0oUE7ieAtfA3ITSv/iCZEbMCufYXiWRblbLZkAP72CDteEuVcvaApcSpZ1+SgzduP2vivaPlqbFEoJame1ry+i2PVKZ7j4RMWr00AlWyZudDh8AEjq0qEEfm7Mkq0ZV5ef/Oe+phESY+TwexYXUfaYky++QteoHhNt8byHQbXg+8vMgqGo2RVfYwGkg3IedZGDWFFDHTnbZKLjQomQqlQv68vp1xzWj/Q3nRNU8hpkyoUnOCkWMTjf0Wu5BCFb5yG9dy1GZhAZj/tRZ73E5613tTneFUZPdKODOVOzA7obeuHlhq7eDR5ER9QOswMnVoUM4U2v/9rTIdvdWPQAYUt8wMl4t7cKr9Yn6DmeEF6W1857b7DzKPkWcBlACdcNaiUMkV4bW4enUkVJ2JTzKzvbLR8Vwr7q7jJjLfrmUpgESE4MwUiBnqJYM2zzHAf/lOkwSot5VaxZwcZa2vUxzbjfZU6oPKYJ4/EQNUwVfb1zjOC+NSK5svKw5IK17PMpRPnL9fg7MnuKy2S+Ft3v4SI53tn8qp3xEpwBw/wookPzRrBKxzlGV26lBBaGCplb4dUwa8hNDNhOOFcdZuFYjiwP0/2Iwk57OkxYB3IkPQzBML5e9Kwqgl/yyI4EUvUjQRuXWZr1w5yTiWB0yBrDO50K4/xFk4BINxXCZ17BscLJ1tXTMs3eHXVq2cyPUIKuC8tsoHFhm7KpsfNrgPoonZoiIlgZbx4snqykzjnPn2Is5Y5UxusymnvzYlZ5cRoE/5jBBEX+gMD/WCkIoOGxJOI/zoA2/Lrbh33OgJesc7c6HCOjlBckNtugpTl17jUGF4xj68b7t2pZL6PAi1fVcQY6fmcUb6cFluw7KumYpSdUASAMZpVPg2r+AFh5UDvwoKvyRaONJqCo2MmFY7of/HYsv7HJ5zMEInWMtuCnadPYthakduzoQbqVqqpZeooHByV6KVPocE0Ll0wRZCcKeLszwtPEu6SmpWEEXsfXpRJM1SpxDyulSfKNccAGCLykIbVBaBekKIPtYgma9WYsbzRiY+lebG6iXPf7PGVQ0V6rynhhmslaLQxN7Xsqb7M7Hb1PFBpyJ51XifE4YV7l4rrrgoV+AYnKAADUhAiCwLnv7QMcYXX++sN+3ZcSY4JfpGrT/G7pyASW87bAzXQG17433Myic+hvg1tfjpTBvYmKRSThvUn/zia5cTQ/Qefty4j4zmwEkAHLQ2XRw5PAXfNmg7PVme8nZ7/c4NnH1cO8z5C6w36qHUWCF2AAAAAA=) 0 0 / 100% 100%" fetchpriority="high" draggable="false" alt="The 3D map of Saigon: Ben Thanh Market for research, the glass floor by Bitexco for AI work, the riverside studio lot for video production, the Independence Palace for operations">
+    <script>
+    // (The picture's background is a tiny blurred copy of it, inside the page itself, for the moment before the sharp one is in.)
+    // Picks the still nearest to this window's camera distance and lines it up with where the live map will be. Runs while the
+    // page loads, before anything paints. The camera here is the one in studio/index.html (freeRect and frameCamera): change
+    // one, change both. The pictures, and this table (distance, then the picture's edges in the camera's view), come from
+    // _build/stills.mjs
+    (() => {
+      const STILLS = {"w":[[180,-1.04899,-0.65468,0.92018,0.75882],[203,-0.92483,-0.58186,0.82319,0.65977],[228,-0.81959,-0.5198,0.73766,0.57732],[256,-0.727,-0.4645,0.6615,0.507],[290,-0.639,-0.411,0.5875,0.4415],[440,-0.417,-0.2725,0.3935,0.281]],"p":[[168,-1.12864,-0.69953,0.98216,0.82347],[186,-1.01441,-0.6339,0.89407,0.73051],[209,-0.8978,-0.56548,0.80091,0.63815],[235,-0.79489,-0.50504,0.71688,0.55884]]};
+      const box = document.getElementById('studio'), img = document.getElementById('mapStill'), glass = document.querySelector('.hero-glass'), hero = document.getElementById('top');
+      const phone = () => matchMedia('(max-width: 760px)').matches, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      window.heroInset = () => {   // where the headline ends, in the hero's own pixels (which are the map's)
+        if (phone()) return { top: 0 };
+        let y = 0; for (let e = glass; e && e !== hero; e = e.offsetParent) y += e.offsetTop;
+        return { top: Math.round(y + glass.offsetHeight - parseFloat(getComputedStyle(glass).paddingBottom)) };
+      };
+      const Y = 28 * Math.PI / 180, P = 36 * Math.PI / 180, K = Math.tan(12 * Math.PI / 180), T = [-0.6, 1, -4];
+      const see = (d, x, y, z) => {   // a point of the map, seen from d away: across and down, in half screen heights
+        x -= T[0]; y -= T[1]; z -= T[2];
+        const a = x * Math.sin(Y) + z * Math.cos(Y), depth = (d - (a * Math.cos(P) + y * Math.sin(P))) * K;
+        return [(x * Math.cos(Y) - z * Math.sin(Y)) / depth, (a * Math.sin(P) - y * Math.cos(P)) / depth];
+      };
+      const EDGE = [[-17.5, 7, 20.2], [-6.5, 4.6, 19.8], [4, 3.6, 20.6], [13.5, 19.2, -33.6], [-19.6, 14.8, -19.7], [-6.4, 12.8, -31.6], [0.35, 12.4, -33.9], [-26.75, 10.4, -17.6]];
+      for (const x of [-29, 25.6]) for (const y of [-3.2, 1.5]) for (const z of [-31, 25]) EDGE.push([x, y, z]);
+      const GROUND = [[-29, 0, -31], [25.6, 0, -31], [25.6, 0, 25], [-29, 0, 25]], AREA = { research: [-18.9, 0, 0], ai: [0, 0, -19.4], production: [18.9, 0, -5.8], ops: [-6.5, 0, 20.9] };
+      let at = null, name = '';
+      window.placeStill = () => {
+        const W = Math.max(200, box.clientWidth), H = Math.max(150, box.clientHeight), top = heroInset().top, h2 = H / 2;
+        const rem = clamp(Math.min(W / 88, (H - (top ? top + 4 : 0)) / 50), 7, 11), m = top ? 48 : rem;
+        const x0 = m, x1 = W > 760 ? W - m - Math.round(26 * rem) - 2 * rem : W - m, y0 = (top ? top + 4 : 0) + 0.4 * rem, y1 = H - 0.6 * rem;
+        const bounds = d => { const p = EDGE.map(e => see(d, ...e)), u = p.map(q => q[0]), v = p.map(q => q[1]); return [Math.min(...u), Math.max(...u), Math.min(...v), Math.max(...v)].map(n => n * h2); };
+        let d = 160;
+        for (let i = 0; i < 6; i++) { const b = bounds(d); d *= Math.max((b[1] - b[0]) / (x1 - x0), (b[3] - b[2]) / (y1 - y0)); }
+        const b = bounds(d), cx = (x0 + x1) / 2 - (b[0] + b[1]) / 2, cy = (y0 + y1) / 2 - (b[2] + b[3]) / 2, put = p => [cx + p[0] * h2, cy + p[1] * h2];
+        const kind = phone() ? 'p' : 'w', S = STILLS[kind].reduce((a, c) => Math.abs(Math.log(c[0] / d)) < Math.abs(Math.log(a[0] / d)) ? c : a), [D, u0, , u1] = S;
+        const need = (u1 - u0) * D / d * h2 * Math.min(devicePixelRatio || 1, 2), src = `img/map/${kind}${D}-${kind === 'p' ? 900 : need > 1450 ? 2300 : 1300}.webp`;
+        if (src !== name) img.src = name = src;
+        fit(img, S, put, d);
+        at = { put, d, reach: (b[1] - b[0]) * 0.2 };
+      };
+      // lays a picture over the live map's place: its four ground corners go from where they are in the picture to where they
+      // are on this screen
+      function fit(img, [D, u0, v0, u1, v1], put, d) {
+        const w = 1000, h = w * (v1 - v0) / (u1 - u0), M = [];
+        GROUND.forEach(g => { const [u, v] = see(D, ...g), x = (u - u0) / (u1 - u0) * w, y = (v - v0) / (v1 - v0) * h, [X, Z] = put(see(d, ...g)); M.push([x, y, 1, 0, 0, 0, -X * x, -X * y, X], [0, 0, 0, x, y, 1, -Z * x, -Z * y, Z]); });
+        for (let i = 0; i < 8; i++) {
+          let k = i; for (let r = i; r < 8; r++) if (Math.abs(M[r][i]) > Math.abs(M[k][i])) k = r;
+          [M[i], M[k]] = [M[k], M[i]];
+          for (let r = 0; r < 8; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c < 9; c++) M[r][c] -= f * M[i][c]; }
+        }
+        const q = M.map((r, i) => r[8] / r[i]);
+        img.style.width = w + 'px'; img.style.height = h + 'px';
+        img.style.transform = `matrix3d(${[q[0], q[3], 0, q[6], q[1], q[4], 0, q[7], 0, 0, 1, 0, q[2], q[5], 0, 1].join()})`;
+      }
+      // which area a click on the still means, until the live map takes over
+      window.stillArea = (x, y) => {
+         const [n, k] = Object.entries(AREA).map(([k, p]) => { const [a, b] = at.put(see(at.d, ...p)); return [Math.hypot(a - x, (b - y) * 1.5), k]; }).sort((a, b) => a[0] - b[0])[0]; return n < at.reach ? k : null; };
+      // the still gets the connection to itself; everything that can wait (the live map, fonts used further down) starts after it
+      window.stillIn = new Promise(r => { img.onload = () => { img.style.background = 'none'; r(); }; img.onerror = r; setTimeout(r, 4000); });
+      placeStill();
+      const late = () => { document.getElementById('lateFonts').media = 'all'; };   // when the live map is up, or at the first scroll
+      addEventListener('message', e => { if (e.origin === location.origin && /^studio:(ready|failed)$/.test(e.data?.type)) late(); });
+      addEventListener('scroll', late, { once: true, passive: true }); setTimeout(late, 8000);
+    })();
+    </script>
   </div>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="lg-map" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -1114,7 +1198,7 @@
 
   // ----- the map -----
   // The hero is the live 3D map, its own page in studio/, with a transparent background so the
-  // Ember ombre shows through. A quiet label stands in until it has drawn. Phones get the lighter
+  // Ember ombre shows through. A still of it (mapStill, above) is there from the start. Phones get the lighter
   // version. A click on an area opens that area's board.
   const studio = document.getElementById('studio');
   const STUDIO_SRC = 'studio/index.html';
@@ -1123,11 +1207,12 @@
     const mode = isPhone() ? 'phone' : 'wide';
     if (mode === studioMode) return;
     studioMode = mode;
+    studio.classList.remove('ui', 'live');
     let f = studio.querySelector('iframe');
     if (!f) {
       f = document.createElement('iframe');
       f.title = 'Live 3D map: research, AI work, video production and operations';
-      f.addEventListener('load', () => { holdMap(true); setTimeout(() => studio.classList.add('live'), 8000); });   // a fallback; normally the map says when it has drawn
+      f.addEventListener('load', () => holdMap(true));
       studio.appendChild(f);
     }
     // the version follows this page's publish time, so a phone never keeps an old map from its cache
@@ -1140,12 +1225,6 @@
   // pixels, which are the map's): it frames itself below that, and runs up under it only when zoomed in
   const glass = document.querySelector('.hero-glass');
   let lastInset = 0;
-  function heroInset() {
-    if (isPhone()) return { top: 0 };
-    let y = 0;
-    for (let e = glass; e && e !== hero; e = e.offsetParent) y += e.offsetTop;   // offsets, so the reveal's slide doesn't count
-    return { top: Math.round(y + glass.offsetHeight - parseFloat(getComputedStyle(glass).paddingBottom)) };
-  }
   function sendInset(force) {
     const ins = heroInset();
     if (ins.top === lastInset && !force) return;
@@ -1175,6 +1254,8 @@
     document.documentElement.classList.add('refract');
   }
   new ResizeObserver(() => { sendInset(); buildRefraction(); }).observe(glass);
+  { const ro = new ResizeObserver(() => { if (!studio.classList.contains('live')) placeStill(); }); ro.observe(glass); ro.observe(studio); }
+  document.getElementById('mapStill').addEventListener('click', e => { const r = studio.getBoundingClientRect(), a = stillArea(e.clientX - r.left, e.clientY - r.top); if (a) openArea(a, null); });
 
   // The map stops drawing while nobody can see it: scrolled out of view, or under the board or a phone sheet.
   // Those full-screen windows also lock the page behind them for keyboards and screen readers.
@@ -1193,13 +1274,11 @@
   }
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
-    if (e.data.type === 'studio:ready') { studio.classList.add('live'); sendInset(true); }
+    if (e.data.type === 'studio:ui') { studio.classList.add('ui'); sendInset(true); }   // its labels and cards
+    if (e.data.type === 'studio:drawn') studio.classList.add('live');                    // its picture
     if (e.data.type === 'studio:zoom') document.documentElement.classList.toggle('glassy', !!e.data.zoomed && !isPhone());   // zoomed in: the map runs under the glass
     if (e.data.type === 'studio:area') openArea(e.data.area, studio.querySelector('iframe'));   // closing the board puts focus back on the map
-    if (e.data.type === 'studio:failed') {
-      studio.style.setProperty('--still-top', (isPhone() ? 0 : heroInset().top + 4) + 'px');
-      studio.classList.add('failed');
-    }
+    if (e.data.type === 'studio:failed') studio.classList.add('failed');   // the still stays, and still opens the areas
   });
   document.querySelectorAll('.tri [data-area]').forEach(b => b.addEventListener('click', () => {
     try { studio.querySelector('iframe')?.contentWindow?.selectArea?.(b.dataset.area, false); } catch {}   // the map highlights it too
@@ -1867,7 +1946,8 @@
   addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'studio:corner') { corner = e.data; queueRoute(drawRoute); } });
 
   // the map loads straight away: it's the first thing on the page
-  mountStudio();
+  // the still first, on screen; then the live map (a tab opened in the background paints nothing, so it doesn't wait there)
+  stillIn.then(() => { let go = () => { go = () => {}; mountStudio(); }; requestAnimationFrame(() => setTimeout(() => go())); setTimeout(() => go(), 600); });
   addEventListener('resize', mountStudio);
 
   // scroll bleed: --p runs 0 to 1 across the hero's height
